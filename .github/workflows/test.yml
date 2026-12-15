@@ -37,7 +37,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm exec playwright test
-        env:
-          HOME: /root # Firefox does not start with the HOME that Actions gives to a container
+      # Firefox does not start with the HOME that Actions gives to a container. Not in `env`: Docker would read it too, and warn
+      - run: HOME=/root pnpm exec playwright test
       - run: pnpm exec playwright test -c example
