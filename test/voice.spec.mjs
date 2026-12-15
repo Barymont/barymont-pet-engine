@@ -55,31 +55,31 @@ test('with a sound, it follows how loud it is', async ({ open, browserName }) =>
   const page = await open('avatar.html');
   await page.mouse.click(5, 5); // browsers play no sound until the page is touched
   await page.evaluate(async () => {
-    // a second of silence and another of a tone, as a file
+    // a second of a tone, as a file, again and again
     const rate = 8000;
-    const bytes = new DataView(new ArrayBuffer(44 + rate * 4));
+    const bytes = new DataView(new ArrayBuffer(44 + rate * 2));
     const text = (at, word) => [...word].forEach((letter, i) => bytes.setUint8(at + i, letter.charCodeAt(0)));
     text(0, 'RIFF');
-    bytes.setUint32(4, 36 + rate * 4, true);
+    bytes.setUint32(4, 36 + rate * 2, true);
     text(8, 'WAVEfmt ');
     [16, 0x00010001, rate, rate * 2, 0x00100002].forEach((value, i) => bytes.setUint32(16 + i * 4, value, true));
     text(36, 'data');
-    bytes.setUint32(40, rate * 4, true);
-    for (let i = rate; i < rate * 2; i++) bytes.setInt16(44 + i * 2, 20000 * Math.sin(i / 3), true);
+    bytes.setUint32(40, rate * 2, true);
+    for (let i = 0; i < rate; i++) bytes.setInt16(44 + i * 2, 20000 * Math.sin(i / 3), true);
     const audio = new Audio(URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' })));
+    audio.loop = true;
     window.audio = audio;
     await audio.play();
     document.querySelector('box-avatar').speak(audio);
   });
-  const playedTo = (seconds) =>
-    expect.poll(() => page.evaluate(() => window.audio.currentTime)).toBeGreaterThan(seconds);
-  await playedTo(0.4);
-  await page.clock.runFor(400);
-  expect(await eyes(page)).toBeLessThan(1.1);
-  await playedTo(1.3);
-  await page.clock.runFor(400);
-  expect(await eyes(page)).toBeGreaterThan(2.5);
-  await expect.poll(() => page.evaluate(() => window.audio.ended)).toBe(true);
-  await page.clock.runFor(400);
-  expect(await eyes(page)).toBe(1);
+  // the sound goes in real time and the machine can be slow: each thing is waited for, with no fixed moments
+  const opens = () => expect.poll(() => widest(page, 400), { timeout: 10_000 });
+  await opens().toBeGreaterThan(2.5);
+  // silent but still playing: if it were making the movement up, it would go on
+  await page.evaluate(() => (window.audio.volume = 0));
+  await opens().toBeLessThan(1.1);
+  await page.evaluate(() => (window.audio.volume = 1));
+  await opens().toBeGreaterThan(2.5);
+  await page.evaluate(() => window.audio.pause());
+  await opens().toBe(1);
 });
