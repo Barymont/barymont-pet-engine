@@ -348,6 +348,7 @@ test('the input attribute: looks at its box from the start and listens to it', a
 test('React mounts the avatar with its state, size and sleep-after, and follows the state prop', async ({ open }) => {
   const page = await open('react.html');
   await page.clock.runFor(500);
+  await page.waitForSelector('test-avatar', { state: 'attached' }); // its import() takes real time
   await page.screenshot();
   const element = await page.evaluate(() => {
     const avatar = document.querySelector('test-avatar');
@@ -374,6 +375,7 @@ test('React mounts the avatar with its state, size and sleep-after, and follows 
 test('React: gestures and expressions from the ref', async ({ open }) => {
   const page = await open('react.html');
   await page.clock.runFor(500);
+  await page.waitForSelector('test-avatar', { state: 'attached' });
   await page.screenshot();
   await page.evaluate(() => {
     window.avatar.gesture('wave').then((r) => {
@@ -389,6 +391,7 @@ test('React: gestures and expressions from the ref', async ({ open }) => {
 test('React performs a gesture requested before the engine loads', async ({ open }) => {
   const page = await open('react.html?gesture-on-open');
   await page.clock.runFor(500);
+  await page.waitForSelector('test-avatar', { state: 'attached' });
   await page.screenshot();
   await page.clock.runFor(1500);
   assert((await page.evaluate(() => window.result)) === true, `result: ${await page.evaluate(() => window.result)}`);
