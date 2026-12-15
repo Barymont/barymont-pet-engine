@@ -173,12 +173,8 @@ From here on, a more spectacular avatar is a better drawing and more poses.
 ## Let Claude make it
 
 This repository includes a [skill](skills/create-avatar/SKILL.md) for Claude Code: it knows the engine, how to draw so
-that it can be moved, and it looks at the result to fix it. It made Luma. Install it and ask for your avatar:
-
-```
-/plugin marketplace add Barymont/barymont-pet-engine
-/plugin install pet-engine@barymont
-```
+that it can be moved, and it looks at the result to fix it. It made Luma. Copy the `skills/create-avatar` folder into
+`.claude/skills/` in your project and ask for your avatar:
 
 > Make me an avatar for our support chat: a lighthouse keeper otter, with our colours.
 
