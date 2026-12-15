@@ -34,6 +34,7 @@ After a visual change made on purpose, add `--update-snapshots` to the test comm
 Until 1.0.0, a breaking change is a minor version and everything else is a patch, so `^0.1.0` never brings a breaking
 change. From 1.0.0 on, [semver](https://semver.org).
 
-Write commit messages as [conventional commits](https://www.conventionalcommits.org): `fix:`, `feat:`, and `feat!:` for
-what breaks something. The version and `CHANGELOG.md` come from them: a pull request with the next release is always
-open, and merging it publishes it.
+Write the title of the pull request as a [conventional commit](https://www.conventionalcommits.org): `fix: …`, `feat: …`,
+and `feat!: …` for what breaks something. `docs:`, `test:`, `ci:`, `chore:`… do not change the version. Pull requests are
+squashed, so the title is the only message that reaches `main`, and the commits inside can say anything. The version and
+`CHANGELOG.md` come from those titles: a pull request with the next release is always open, and merging it publishes it.

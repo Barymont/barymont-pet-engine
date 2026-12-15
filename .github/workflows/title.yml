@@ -1,0 +1,26 @@
+name: title
+
+# The title of a pull request becomes its commit in main, and the version and CHANGELOG come from it (see CONTRIBUTING.md).
+# With any other title, the change would not be published, and nothing would say so.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }} # not inside the script: a title could run commands
+        run: |
+          types='feat|fix|perf|refactor|docs|test|ci|build|chore|revert'
+          if ! grep -qE "^($types)(\([a-z0-9-]+\))?!?: [^ ]" <<< "$TITLE"; then
+            echo "::error::The title has to start with one of these and a colon: ${types//|/, }. For example: 'feat: new gesture'"
+            exit 1
+          fi
+          if grep -qE '\b[A-Z]{2,}-[0-9]{4,}\b' <<< "$TITLE"; then
+            echo "::error::This repository is public: take the internal ticket number out of the title"
+            exit 1
+          fi
