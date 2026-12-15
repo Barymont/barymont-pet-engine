@@ -4,7 +4,7 @@ Makes animated avatars from an SVG and a list of poses (`defineAvatar`), as a we
 it, `defineCustomAvatar` does the same with a *renderer* written by hand. What does not depend on one drawing lives here; each avatar lives in its own repository and depends on this package. `README.md` explains how to
 use it; this file, how it is made and what not to break.
 
-**This repository is public.** Nothing internal goes in it: no names of private projects, paths or tokens. Private notes
+**This repository is public.** Nothing internal goes in it: no names of private projects, ticket numbers, paths or tokens. Private notes
 go in `CLAUDE.local.md`, which git ignores.
 
 ## Decisions
