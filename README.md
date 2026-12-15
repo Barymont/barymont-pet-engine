@@ -228,7 +228,7 @@ Each value is a number or something that changes with time:
 
 | Field | |
 |---|---|
-| `tag` | The name of the element, with a hyphen |
+| `tag` | The name of the element, with a hyphen. Each avatar on a page needs its own |
 | `drawing` | The SVG, with a `<style>` if it needs one. Its ids and styles do not clash with the page |
 | `parts` | The name of each part and its CSS selector. It turns and grows from its centre, or from another point: `{ select: '#arm', origin: [84, 60] }` |
 | `states` | The pose of each state. `idle` is the only compulsory one |

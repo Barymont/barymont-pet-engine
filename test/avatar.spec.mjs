@@ -211,3 +211,12 @@ test('reduced motion turned on while it is open: it stops, finishes its gesture,
   };
   await expect.poll(moved).toBeGreaterThan(5);
 });
+
+test('two avatars with the same name give a warning, and the same one loaded twice does not', async ({ page }) => {
+  const warnings = [];
+  page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()));
+  await page.goto('/same-name.html');
+  await expect.poll(() => page.evaluate(() => Boolean(customElements.get('loaded-twice')))).toBe(true);
+  expect(warnings).toHaveLength(1);
+  expect(warnings[0]).toContain('there is already another <twin-avatar> on this page');
+});
