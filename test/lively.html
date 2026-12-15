@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pet-engine · an avatar that looks, fidgets and bounces</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      lively-avatar {
+        position: absolute;
+        left: 400px;
+        top: 200px;
+        width: 100px;
+      }
+      textarea {
+        position: absolute;
+        left: 0;
+        top: 220px;
+        width: 100px;
+      }
+    </style>
+  </head>
+  <body>
+    <textarea id="box"></textarea>
+    <lively-avatar input="#box" sleep-after="0"></lively-avatar>
+    <script type="module" src="./avatar.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+name: publish
+
+# Versions and publishing. release-please keeps a pull request open with the next version and its CHANGELOG, taken from
+# the commit messages (feat:, fix:…). Merging it creates the tag and the release, and publishes to npm.
+#
+# npm trusts this file (trusted publishing), so there is no stored token: renaming it means changing it in npm too. The
+# package has to exist for that, so its first version is published by hand.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+    steps:
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: release
+        with:
+          # with GitHub's own token, the checks do not run on the pull request it opens, and main asks for them
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+
+  # here and not in a workflow of its own: what is created with GitHub's token does not start other workflows
+  publish:
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      # npm and not pnpm: it is the one whose trusted publishing is documented. prepublishOnly builds
+      - run: npm publish

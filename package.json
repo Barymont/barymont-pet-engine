@@ -1,0 +1,118 @@
+{
+  "name": "@barymont/pet-engine",
+  "version": "0.1.0",
+  "description": "Make animated avatars from an SVG and a list of poses, as a web component and a React component",
+  "keywords": [
+    "animation",
+    "avatar",
+    "character",
+    "custom-element",
+    "mascot",
+    "pet",
+    "react",
+    "svg",
+    "web-component"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Barymont/barymont-pet-engine.git"
+  },
+  "bin": {
+    "pet-engine": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "template"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./gsap": {
+      "types": "./dist/gsap.d.ts",
+      "import": "./dist/gsap.js"
+    },
+    "./catalog-page": {
+      "types": "./dist/catalog-page.d.ts",
+      "import": "./dist/catalog-page.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "scripts": {
+    "dev": "vite example",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm build",
+    "test": "pnpm build && docker run --rm --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/work -w /work --ipc=host mcr.microsoft.com/playwright:v1.65.1-noble node_modules/.bin/playwright test",
+    "test:example": "docker run --rm --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/work -w /work --ipc=host mcr.microsoft.com/playwright:v1.65.1-noble node_modules/.bin/playwright test -c example",
+    "record": "pnpm build && docker run --rm --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/work -w /work --ipc=host mcr.microsoft.com/playwright:v1.65.1-noble node example/record.mjs",
+    "lint": "oxlint && oxfmt --check && tsc -p tsconfig.json",
+    "format": "oxfmt",
+    "check:package": "publint --strict && attw --pack . --profile esm-only"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.2",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": ">=0.34",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.65",
+    "react": ">=19",
+    "sharp": ">=0.34",
+    "vite": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    },
+    "@playwright/test": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.14.0",
+      "onFail": "error"
+    }
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

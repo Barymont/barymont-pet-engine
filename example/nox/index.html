@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nox · @barymont/pet-engine</title>
+    <style>
+      /* a dark version of the catalog page, for the neon to stand out */
+      html:root {
+        --ink: #e8ebff;
+        --muted: #9aa3d0;
+        --border: #2b3166;
+        --surface: #0b0e26;
+        color-scheme: dark;
+      }
+      html body,
+      html body.capture #capture {
+        background: #070918;
+      }
+      html body button,
+      html body textarea {
+        background: #11153a;
+        color: var(--ink);
+      }
+      html body button[aria-pressed='true'] {
+        background: color-mix(in srgb, var(--accent) 25%, #11153a);
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

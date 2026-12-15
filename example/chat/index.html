@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Luma in a chat · @barymont/pet-engine</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #eceaf6;
+        background: #12131f;
+      }
+      main {
+        display: grid;
+        gap: 16px;
+        justify-items: center;
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 32px 16px;
+      }
+      #answer {
+        min-height: 6em;
+        margin: 0;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+      }
+      input,
+      button {
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid #6d62a8;
+        border-radius: 12px;
+        color: inherit;
+        background: #1d1e30;
+        font: inherit;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <luma-avatar input="#question"></luma-avatar>
+      <p id="answer" aria-live="polite"></p>
+      <form>
+        <input id="question" aria-label="Your question" placeholder="Ask about the archive" autocomplete="off" />
+        <button>Ask</button>
+      </form>
+      <small>The assistant is a pretend one. Ask about an error to see it fail.</small>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

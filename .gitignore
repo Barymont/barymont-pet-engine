@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+.env
+test-results/
+playwright-report/
+CLAUDE.local.md
