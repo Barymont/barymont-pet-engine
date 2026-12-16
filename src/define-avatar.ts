@@ -173,6 +173,11 @@ export function defineAvatar<
   const fail: (problem: string) => never = (problem) => {
     throw new Error(`${tag}: ${problem}`);
   };
+  // a wrong name while using it does not break the page, but it has to be seen
+  const check = (kind: string, name: string, known: object) => {
+    if (name in known) return;
+    console.warn(`${tag}: there is no ${kind} called "${name}". It has: ${Object.keys(known).join(', ') || 'none'}`);
+  };
   const parts = Object.entries(definition.parts) as [
     string,
     string | { select: string; origin: readonly [number, number] },
@@ -201,6 +206,8 @@ export function defineAvatar<
   const fidgets = (definition.fidgets ?? []) as readonly string[];
 
   for (const [name] of parts) if (['vars', 'ms', 'ease'].includes(name)) fail(`a part cannot be called "${name}"`);
+  if (!('idle' in states)) fail('it needs a state called "idle"');
+  for (const name in lasts) if (!(name in states)) fail(`there is no state called "${name}"`);
   for (const part in gaze) if (!(part in definition.parts)) fail(`there is no part called "${part}"`);
   for (const name of fidgets) if (!(name in gestures)) fail(`there is no gesture called "${name}"`);
   const everyPose = [
@@ -218,6 +225,11 @@ export function defineAvatar<
       const [part, name] = key.split('.');
       if (part === 'vars' && !(key in rest)) fail(`the variable "${name}" needs its value in rest.vars`);
       if (part !== 'vars' && !(part in definition.parts)) fail(`there is no part called "${part}"`);
+      if (part !== 'vars' && !(name in DEFAULTS)) {
+        fail(
+          `"${name}" (part "${part}") is not something that can change. These are: ${Object.keys(DEFAULTS).join(', ')}`,
+        );
+      }
       return [key, rest[key] ?? DEFAULTS[name as keyof Move]];
     }),
   );
@@ -429,6 +441,7 @@ export function defineAvatar<
       paint();
     };
     const setState = (state: State) => {
+      check('state', state, states);
       window.clearTimeout(stateTimer);
       window.clearTimeout(expressionTimer);
       expression = {};
@@ -486,6 +499,7 @@ export function defineAvatar<
         move();
       },
       expression(name, duration = EXPRESSION_MS) {
+        check('expression', name, expressions);
         window.clearTimeout(expressionTimer);
         expression = expressions[name] ?? {};
         change();
