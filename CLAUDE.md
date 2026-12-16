@@ -46,7 +46,8 @@ go in `CLAUDE.local.md`, which git ignores.
 | `src/catalog-page.ts` | `mountCatalogPage`: the demo page and its capture mode |
 | `src/testing.ts` | For Node and `@playwright/test`: `avatarTestConfig`, `test` (with the `open` fixture), `catalogTests`, `contactSheet`, `recordStills`, `recordAnimations` |
 | `src/serve.ts` | The Vite server of the tests and recordings; Playwright starts it with its options in `AVATAR_SERVER` |
-| `src/cli.ts` | The `pet-engine` command: `create` and `check` |
+| `src/cli.ts` | The `pet-engine` command: `create` (only the avatar inside a project; a project for it anywhere else), `preview` and `check` |
+| `src/preview.ts` | The page of `preview`. It has its own server, without Vite: the project may not have it, and nothing is written in it |
 | `src/check-drawing.ts` | `checkDrawing`: the parts of an SVG and what will get in the way. It reads the tags, without a browser |
 | `template/` | What `create` copies. `my-avatar`, `MyAvatar`, `my-project` and `ENGINE_VERSION` are replaced, and `gitignore` gets its dot (npm does not publish it with it) |
 | `docs/chat.md` | How to connect an avatar to an AI chat, and to a voice |

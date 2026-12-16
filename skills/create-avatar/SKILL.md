@@ -23,7 +23,9 @@ Take what is missing from the project (its colours, where it goes). Ask only if 
 
 To start from scratch, `npx @barymont/pet-engine create <name>` makes a project with all the files named here, so you only
 write `drawing.ts` and `avatar.ts`. If there is an SVG already, add it at the end: `create <name> drawing.svg`. Inside a
-project that exists, create the files by hand.
+project that exists, the same command adds only those two and, with React, the component; `npx @barymont/pet-engine preview
+<folder>` shows it there without more files. To be able to look at it (step 4), make it first with `--standalone` in a
+temporary folder, and at the end copy what you wrote into the project's two files, with their own import of the drawing.
 
 ## 2. Draw it
 
