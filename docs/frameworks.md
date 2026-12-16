@@ -1,7 +1,8 @@
 # In each framework
 
 An avatar is a standard HTML element, so it works anywhere. These are the few things that change. They all use the
-`avatar.js` of [Your first avatar](../README.md#your-first-avatar).
+`avatar.js` of [Your first avatar](../README.md#your-first-avatar). In a project with React, `create` already makes the
+component, also for Next.js: `import { MyAvatar } from './my-avatar'`.
 
 ## React
 
