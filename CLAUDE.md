@@ -4,7 +4,7 @@ Makes animated avatars from an SVG and a list of poses (`defineAvatar`), as a we
 it, `defineCustomAvatar` does the same with a *renderer* written by hand. What does not depend on one drawing lives here; each avatar lives in its own repository and depends on this package. `README.md` explains how to
 use it; this file, how it is made and what not to break.
 
-**This repository is public.** Nothing internal goes in it: no names of private projects, paths or tokens. Private notes
+**This repository is public.** Nothing internal goes in it: no names of private projects, ticket numbers, paths or tokens. Private notes
 go in `CLAUDE.local.md`, which git ignores.
 
 ## Decisions
@@ -53,10 +53,9 @@ go in `CLAUDE.local.md`, which git ignores.
 | `docs/frameworks.md` | How to use an avatar in each framework |
 | `test/` | The engine's tests. `avatar.ts` has two avatars with round numbers, for `defineAvatar`: one still and one that looks, fidgets and bounces. `fixture.ts` is an avatar that writes every call to its renderer in `window.log`. `node.spec.mjs` is what runs without a browser: the server, `checkDrawing` and the command, from `dist` |
 | `example/` | Three avatars as different as possible, each in its folder and made as if it were in its own repository: Nox (a robot, dark, symmetrical), Camo (an animal, flat, in profile) and Luma (a moth, full of detail, made by the skill). `chat/` is Luma as the face of an assistant. They import `@barymont/pet-engine`, which `tsconfig.json` and `example/vite.config.ts` point to `src` |
-| `skills/create-avatar/` | The skill that makes avatars with the engine. `.claude-plugin/` makes this repository its plugin and marketplace, and `.claude/skills/` links to it for whoever works here |
+| `skills/create-avatar/` | The skill that makes avatars with the engine. `.claude-plugin/` makes this repository a plugin, that a marketplace can list, and `.claude/skills/` links to it for whoever works here |
 | `docs/animations/` | The README's animations, in WebP (`pnpm record`) |
 | `release-please-config.json`, `.release-please-manifest.json` | How versions go up, and the current one. release-please writes the second |
-| `.github/rulesets/main.json` | The protection of `main`, to import in the repository's settings |
 
 ## How it works (what has to be kept)
 
