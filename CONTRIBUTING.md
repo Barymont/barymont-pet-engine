@@ -23,7 +23,8 @@ After a visual change made on purpose, add `--update-snapshots` to the test comm
 
 ## Pull requests
 
-- `main` is protected: every change goes through a pull request with the checks passing and the approval of another person.
+- `main` is protected: every change goes through a pull request with the checks passing. Code owners can
+  merge their own.
 - A change in behaviour comes with its test. Break the code on purpose to see the test fail.
 - The engine has no runtime dependencies, and it stays that way.
 - Say so if it changes `AvatarDefinition`, `Renderer`, `RendererOptions`, `CustomAvatarDefinition`, `Scene`, `AvatarElement` or `AvatarProps`: every avatar
