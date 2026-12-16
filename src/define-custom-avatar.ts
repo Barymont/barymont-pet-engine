@@ -87,7 +87,15 @@ export function defineCustomAvatar<S extends string, E extends string, G extends
   // in Node (the tests, the recordings, server rendering) there are no elements
   if (typeof customElements === 'undefined') return class {} as CustomElementConstructor;
   const existing = customElements.get(definition.tag);
-  if (existing) return existing;
+  if (existing) {
+    // the same avatar loaded twice is normal; another one with its name would not be seen, and nothing would say why
+    if ((existing as { template?: string }).template !== definition.template) {
+      console.warn(
+        `pet-engine: there is already another <${definition.tag}> on this page, so this one is ignored. Give it another tag, or reload the page if you have just changed its drawing.`,
+      );
+    }
+    return existing;
+  }
   const { stateEvent, initialState, create, states } = definition;
   const fill = shadowContent(definition.template);
   const scenes: Partial<Record<G, Scene<S, E, G>>> = definition.gestures?.scenes ?? {};
@@ -95,6 +103,7 @@ export function defineCustomAvatar<S extends string, E extends string, G extends
 
   class Avatar extends HTMLElement {
     static observedAttributes = ['state', 'aria-label'];
+    static template = definition.template;
     renderer: Renderer<S, E> | null = null;
     // what gets requested before it starts (React and co. do it in their effects): it is stored and applied on start
     textBoxes = new Set<HTMLElement>();

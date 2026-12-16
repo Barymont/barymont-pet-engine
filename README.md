@@ -173,12 +173,8 @@ From here on, a more spectacular avatar is a better drawing and more poses.
 ## Let Claude make it
 
 This repository includes a [skill](skills/create-avatar/SKILL.md) for Claude Code: it knows the engine, how to draw so
-that it can be moved, and it looks at the result to fix it. It made Luma. Install it and ask for your avatar:
-
-```
-/plugin marketplace add Barymont/barymont-pet-engine
-/plugin install pet-engine@barymont
-```
+that it can be moved, and it looks at the result to fix it. It made Luma. Copy the `skills/create-avatar` folder into
+`.claude/skills/` in your project and ask for your avatar:
 
 > Make me an avatar for our support chat: a lighthouse keeper otter, with our colours.
 
@@ -232,7 +228,7 @@ Each value is a number or something that changes with time:
 
 | Field | |
 |---|---|
-| `tag` | The name of the element, with a hyphen |
+| `tag` | The name of the element, with a hyphen. Each avatar on a page needs its own |
 | `drawing` | The SVG, with a `<style>` if it needs one. Its ids and styles do not clash with the page |
 | `parts` | The name of each part and its CSS selector. It turns and grows from its centre, or from another point: `{ select: '#arm', origin: [84, 60] }` |
 | `states` | The pose of each state. `idle` is the only compulsory one |

@@ -1,6 +1,0 @@
-{
-  "name": "barymont",
-  "description": "Tools to create animated avatars with @barymont/pet-engine",
-  "owner": { "name": "Barymont Development Team" },
-  "plugins": [{ "name": "pet-engine", "source": "./" }]
-}
