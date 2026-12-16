@@ -3,6 +3,7 @@
    only its files; anywhere else, a project for it.
    npx @barymont/pet-engine preview <avatar>: a page with each animation (preview.ts).
    npx @barymont/pet-engine check <drawing>: what will get in the way of animating it. */
+import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -161,8 +162,10 @@ async function create(name: string, file: string | undefined, standalone: boolea
   const tag = slug.includes('-') ? slug : `${slug}-avatar`;
   const component = slug.replace(/(^|-)([a-z0-9])/g, (_, __, letter: string) => letter.toUpperCase());
   const project = standalone ? undefined : await currentProject();
-  const inSource = project && slug === name && (await readdir('.')).includes('src');
-  const folder = resolve(inSource ? 'src' : '.', name);
+  // with a name alone, where the project has its components; with a path, there
+  const places = project && slug === name ? ['src/components', 'components', 'src'] : [];
+  const place = places.find((path) => existsSync(path)) ?? '.';
+  const folder = resolve(place, name);
   const svg = file === undefined ? undefined : await readDrawing(file);
   const report = svg === undefined ? undefined : checkDrawing(svg);
   if (report?.problems.length) {

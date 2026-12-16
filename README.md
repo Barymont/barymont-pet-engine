@@ -54,16 +54,19 @@ npx @barymont/pet-engine create my-avatar drawing.svg   # with your drawing: it 
 **In your project**, run it where its `package.json` is. It adds only the avatar, and says how to install the engine and use it:
 
 ```
-src/my-avatar/
+src/components/my-avatar/
   avatar.ts    # how each part is in each state
   drawing.ts   # the drawing
   index.tsx    # the component, if you use React
 ```
 
+These files are yours, to change them; the engine stays in `node_modules`. They go in `src/components`, `components` or `src`,
+the first one your project has. To put them somewhere else, give the path: `create src/chat/my-avatar`.
+
 To see each animation, and your changes as you save them, without adding anything else to your project:
 
 ```
-npx @barymont/pet-engine preview src/my-avatar   # --background '#123' to see it on your colour
+npx @barymont/pet-engine preview src/components/my-avatar   # --background '#123' to see it on your colour
 ```
 
 **Anywhere else**, or with `--standalone`, it makes a project for the avatar, with that same page, tests and still images. To

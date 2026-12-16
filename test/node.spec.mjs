@@ -155,6 +155,18 @@ test('create inside a project without React or TypeScript: JavaScript, and where
   expect(await readFile(join(cwd, 'web/crab/avatar.js'), 'utf8')).toContain("from './drawing.js';");
 });
 
+test('create inside a project: with its components, or where it is asked', async () => {
+  const cwd = await project({});
+  const created = async (...args) => /in (\S+)\. Now/.exec((await run(cwd, 'create', ...args)).text)[1];
+  expect(await created('in-source')).toBe('src/in-source');
+  await mkdir(join(cwd, 'components'));
+  expect(await created('in-components')).toBe('components/in-components');
+  await mkdir(join(cwd, 'src/components'));
+  expect(await created('in-both')).toBe('src/components/in-both');
+  expect(await created('src/chat/my-place')).toBe('src/chat/my-place');
+  expect(await created('./here')).toBe('here');
+});
+
 test('create --standalone: a project of its own, even inside another', async () => {
   const cwd = await project({});
   expect((await run(cwd, 'create', 'otter', '--standalone')).text).toContain('npm run dev');
