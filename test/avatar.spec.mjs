@@ -185,7 +185,44 @@ test('mistakes in the definition say what is wrong', async ({ avatar }) => {
   );
   expect(await mistake({ gaze: { eyes: 3 } })).toBe('bad-avatar: there is no part called "eyes"');
   expect(await mistake({ fidgets: ['nod'] })).toBe('bad-avatar: there is no gesture called "nod"');
+  expect(await mistake({ states: { working: {} } })).toBe('bad-avatar: it needs a state called "idle"');
+  expect(await mistake({ lasts: { done: 100 } })).toBe('bad-avatar: there is no state called "done"');
+  expect(await mistake({ states: { idle: { body: { rotation: 20 } } } })).toContain(
+    'bad-avatar: "rotation" (part "body") is not something that can change. These are: x, y, rotate,',
+  );
   expect(await mistake({ parts: { vars: '#body' } })).toBe('bad-avatar: a part cannot be called "vars"');
+});
+
+test('a wrong name while using it gives a warning, and the right ones do not', async ({ avatar }) => {
+  const { page } = avatar;
+  const warnings = [];
+  page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()));
+  const use = (state, expression, gesture, input) =>
+    page.evaluate(
+      ([state, expression, gesture, input]) => {
+        const box = Object.assign(document.createElement('textarea'), { id: 'box' });
+        const avatar = document.createElement('lively-avatar');
+        avatar.setAttribute('input', input);
+        document.body.append(box, avatar);
+        avatar.state = state;
+        avatar.expression(expression);
+        void avatar.gesture(gesture);
+        document.querySelector('box-avatar').expression('surprised');
+      },
+      [state, expression, gesture, input],
+    );
+  await use('working', 'smile', 'nod', '#box');
+  await expect.poll(() => warnings).toEqual(['lively-avatar: there is no expression called "smile". It has: none']);
+  warnings.length = 0;
+  await use('wrking', 'smile', 'nodd', '#nothing');
+  await expect
+    .poll(() => warnings)
+    .toEqual([
+      'lively-avatar: nothing on the page matches input="#nothing"',
+      'lively-avatar: there is no state called "wrking". It has: idle, listening, working, sleeping',
+      'lively-avatar: there is no expression called "smile". It has: none',
+      'lively-avatar: there is no gesture called "nodd". It has: nod, lift, spring',
+    ]);
 });
 
 test('reduced motion turned on while it is open: it stops, finishes its gesture, and starts again', async ({

@@ -127,6 +127,7 @@ export function defineCustomAvatar<S extends string, E extends string, G extends
       const boot = () => {
         const textBox = this.getAttribute('input');
         const input = textBox ? document.querySelector<HTMLElement>(textBox) : null;
+        if (textBox && !input) console.warn(`${definition.tag}: nothing on the page matches input="${textBox}"`);
         this.lastActivity = performance.now();
         this.outside = new AbortController();
         this.renderer = create(root, this, {
@@ -322,6 +323,10 @@ export function defineCustomAvatar<S extends string, E extends string, G extends
     }
     async play(name: G): Promise<boolean> {
       const scene = scenes[name];
+      if (scene === undefined) {
+        const known = Object.keys(scenes).join(', ') || 'none';
+        console.warn(`${definition.tag}: there is no gesture called "${name}". It has: ${known}`);
+      }
       if (scene === undefined || reducedMotion()) return false;
       await this.hasStarted();
       const root = this.shadowRoot;
