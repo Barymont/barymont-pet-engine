@@ -262,6 +262,7 @@ Each value is a number or something that changes with time:
 | `fidgets` | Gestures it performs by itself in `idle`, every 3 to 5 seconds: `['stretch', 'yawn']` |
 | `keystroke` | The pose it jumps to on every key while listening |
 | `voice` | How it is at its loudest while it speaks: `{ mouth: { scaleY: 1.8 } }`. See `speak` |
+| `onFrame` | Your own code on every frame, for what poses cannot say. [Below](#when-poses-are-almost-enough-onframe) |
 
 TypeScript knows your names: a part or a state with a typo is an error before you run it.
 
@@ -278,6 +279,28 @@ states: {
   working: { vars: { hue: 275 } },
 },
 ```
+
+### When poses are almost enough: `onFrame`
+
+For a line that bends, sparks or anything else that needs code, add `onFrame` and keep the poses for the rest. It is called
+once for each avatar on the page, with its `<svg>`, and returns what to do on each frame, after the poses are drawn:
+
+```js
+onFrame: (svg) => {
+  const antenna = svg.querySelector('#antenna');
+  return ({ state, t, still }) => {
+    // it bends more while it works, and stays straight when it is still
+    const bend = still ? 0 : Math.sin(t * 6) * (state === 'working' ? 12 : 3);
+    antenna.setAttribute('d', `M 50 20 Q ${50 + bend} 10 50 0`);
+  };
+},
+```
+
+Each frame gets the `state`, `t` (seconds since that state started), `elapsed` (seconds since the previous frame), `still`
+and `voice` (how loud it is speaking, from 0 to 1). Pausing, reduced motion and the gesture queue are still the engine's:
+while it is paused it is not called, and with reduced motion it is called once on every change, with `still` true. If it
+fails, the console says why, once, and it is not called again. Change only that `<svg>`: what you add to it goes when the
+avatar does.
 
 ## Use an avatar
 
@@ -380,7 +403,7 @@ policy called `pet-engine`, and `'allow-duplicates'` if the page has avatars fro
 
 ## When poses are not enough: `defineCustomAvatar`
 
-If your avatar is not an SVG, or you already animate it with GSAP, canvas or Lottie, `defineCustomAvatar` leaves the drawing and
+If a little code is enough, use [`onFrame`](#when-poses-are-almost-enough-onframe). If your avatar is not an SVG, or you already animate it with GSAP, canvas or Lottie, `defineCustomAvatar` leaves the drawing and
 the movement to you, and keeps the rest: sleep, listening, the gesture queue, pausing and accessibility. `defineAvatar`
 is built on it.
 

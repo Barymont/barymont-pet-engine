@@ -340,6 +340,56 @@ test('reduced motion turned on while it is open: it stops, finishes its gesture,
   await expect.poll(moved).toBeGreaterThan(5);
 });
 
+test('onFrame: its own code on every frame, one for each avatar, not while paused, and once when it fails', async ({
+  avatar,
+}) => {
+  const { page, run } = avatar;
+  const errors = [];
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  const frame = (index) =>
+    page.evaluate((i) => {
+      const svg = document.querySelectorAll('ticking-avatar')[i].shadowRoot.querySelector('svg');
+      return JSON.parse(svg.dataset.frame);
+    }, index);
+  const add = () => page.evaluate(() => document.body.append(document.createElement('ticking-avatar')));
+  await add();
+  await run(1000);
+  const first = await frame(0);
+  expect(first).toMatchObject({ state: 'idle', still: false, voice: 0 });
+  expect(first.t).toBeGreaterThan(0.9);
+  expect(first.frames).toBeGreaterThan(20);
+  await add();
+  await run(200);
+  expect((await frame(1)).frames).toBeLessThan((await frame(0)).frames);
+
+  await page.evaluate(() => document.querySelector('ticking-avatar').pause());
+  const paused = (await frame(0)).frames;
+  await run(500);
+  expect((await frame(0)).frames).toBe(paused);
+
+  await page.evaluate(() => document.querySelectorAll('ticking-avatar')[1].state('broken'));
+  await run(500);
+  expect((await frame(1)).state).toBe('broken');
+  expect(errors).toHaveLength(1);
+  expect(errors[0]).toContain('ticking-avatar: onFrame failed, and it is not called again');
+});
+
+test('onFrame with reduced motion: once on every change, still', async ({ avatar }) => {
+  const { page, run } = avatar;
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => document.body.append(document.createElement('ticking-avatar')));
+  const frame = () =>
+    page.evaluate(() =>
+      JSON.parse(document.querySelector('ticking-avatar').shadowRoot.querySelector('svg').dataset.frame),
+    );
+  await run(1000);
+  const before = await frame();
+  expect(before).toMatchObject({ state: 'idle', t: 0, elapsed: 0, still: true });
+  await page.evaluate(() => document.querySelector('ticking-avatar').state('working'));
+  await run(1000);
+  expect(await frame()).toMatchObject({ state: 'working', t: 0, still: true, frames: before.frames + 1 });
+});
+
 test('two avatars with the same name give a warning, and the same one loaded twice does not', async ({ page }) => {
   const warnings = [];
   page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()));

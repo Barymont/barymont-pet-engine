@@ -50,4 +50,20 @@ export const Lively = defineAvatar({
   },
 });
 
-Object.assign(window, { Box, Lively, blink, defineAvatar, defineCustomAvatar });
+/** One with its own code on every frame: it writes down what it gets, and fails in `broken`. */
+export const Ticking = defineAvatar({
+  tag: 'ticking-avatar',
+  drawing,
+  parts: { body: '#body' },
+  states: { idle: {}, working: {}, broken: {} },
+  onFrame: (svg) => {
+    let frames = 0;
+    return (frame) => {
+      frames++;
+      svg.dataset.frame = JSON.stringify({ ...frame, frames });
+      if (frame.state === 'broken') throw new Error('it broke');
+    };
+  },
+});
+
+Object.assign(window, { Box, Lively, Ticking, blink, defineAvatar, defineCustomAvatar });
