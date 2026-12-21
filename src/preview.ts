@@ -1,11 +1,11 @@
 /* npx @barymont/pet-engine preview <avatar>: the catalog page of an avatar that lives in a project, without writing a file
    in it and without its bundler. The browser loads the avatar's own modules: here they only lose their types. */
 import { watch } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { createServer, type ServerResponse } from 'node:http';
 import { stripTypeScriptTypes } from 'node:module';
 import type { AddressInfo } from 'node:net';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 const FIRST_PORT = 5200;
 const EXTENSIONS = ['', '.ts', '.js', '.mts', '.mjs'];
@@ -56,13 +56,19 @@ export async function preview(path: string, engine: string, background?: string)
   const avatar = await firstFile([given, join(given, 'avatar.ts'), join(given, 'avatar.js')]);
   if (avatar === undefined)
     throw new Error(`There is no avatar in ${given}: give the folder with its avatar.ts, or the file.`);
-  const inProject = !relative(process.cwd(), avatar).startsWith('..');
+  const fromHere = relative(process.cwd(), avatar);
+  // on another drive (Windows), relative gives an absolute path
+  const inProject = fromHere !== '..' && !fromHere.startsWith(`..${sep}`) && !isAbsolute(fromHere);
   const root = inProject ? process.cwd() : dirname(avatar);
+  // what is served has to be really inside these, also after following links
+  const folders = { engine: await realpath(engine), project: await realpath(root) };
   const address = `/project/${relative(root, avatar).split(sep).map(encodeURIComponent).join('/')}`;
 
   const pages = new Set<ServerResponse>();
   let timer: NodeJS.Timeout | undefined;
-  watch(dirname(avatar), { recursive: true }, () => {
+  watch(dirname(avatar), { recursive: true }, (_, changed) => {
+    // only what the page uses: not the editor's own files, nor node_modules
+    if (changed && (!/\.(m?[jt]s|svg)$/.test(changed) || changed.includes('node_modules'))) return;
     clearTimeout(timer);
     timer = setTimeout(() => pages.forEach((open) => open.write('data: changed\n\n')), 50);
   });
@@ -82,12 +88,23 @@ export async function preview(path: string, engine: string, background?: string)
         response.on('close', () => pages.delete(response));
         return;
       }
-      const [, place, ...rest] = pathname.split('/').map(decodeURIComponent);
-      const folder = { engine, project: root }[place];
+      // and another web could load the project's files with <script src>: only this page may load them
+      const site = request.headers['sec-fetch-site'];
+      if (site !== undefined && site !== 'same-origin' && site !== 'none')
+        return send(403, 'text/plain', 'Only this page');
+      let parts: string[];
+      try {
+        parts = pathname.split('/').map(decodeURIComponent);
+      } catch {
+        return send(404, 'text/plain', 'Not found');
+      }
+      const [, place, ...rest] = parts;
+      const folder = place === 'engine' || place === 'project' ? folders[place] : undefined;
+      const inside = (path: string) => folder !== undefined && path.startsWith(folder + sep);
       const wanted = folder === undefined ? undefined : resolve(folder, ...rest);
-      if (folder === undefined || !wanted?.startsWith(folder + sep)) return send(404, 'text/plain', 'Not found');
+      if (wanted === undefined || !inside(wanted)) return send(404, 'text/plain', 'Not found');
       const file = await firstFile(EXTENSIONS.map((extension) => wanted + extension));
-      if (file === undefined) return send(404, 'text/plain', 'Not found');
+      if (file === undefined || !inside(await realpath(file))) return send(404, 'text/plain', 'Not found');
       const code = await readFile(file, 'utf8');
       send(200, 'text/javascript', file.endsWith('ts') ? stripTypeScriptTypes(code) : code);
     };

@@ -191,6 +191,93 @@ test('mistakes in the definition say what is wrong', async ({ avatar }) => {
     'bad-avatar: "rotation" (part "body") is not something that can change. These are: x, y, rotate,',
   );
   expect(await mistake({ parts: { vars: '#body' } })).toBe('bad-avatar: a part cannot be called "vars"');
+  expect(await mistake({ gestures: { nod: [] } })).toBe('bad-avatar: the gesture "nod" has no steps');
+});
+
+test('every gesture answers: one that fails does not stop the next, and removing the avatar cuts them', async ({
+  avatar,
+}) => {
+  const { page, run, gesture, ended } = avatar;
+  const errors = [];
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  await page.evaluate(() => {
+    const avatar = window.defineCustomAvatar({
+      tag: 'clumsy-avatar',
+      stateEvent: 'clumsy-state',
+      initialState: 'idle',
+      names: { states: ['idle'], expressions: [] },
+      states: { idle: 'idle', listening: 'idle' },
+      template: '<style>:host{display:block;width:10px;height:10px}</style>',
+      create: (_, __, options) => {
+        options.onChange('idle');
+        return {
+          state() {},
+          current: 'idle',
+          paused: false,
+          watch() {},
+          keystroke() {},
+          expression() {},
+          pause() {},
+          resume() {},
+          destroy() {},
+        };
+      },
+      gestures: {
+        calmStates: ['idle'],
+        scenes: {
+          trip: {
+            needsCalm: false,
+            perform: () => {
+              throw new Error('tripped');
+            },
+          },
+          bow: { needsCalm: false, perform: (_, __, done) => (done(), () => {}) },
+        },
+      },
+    });
+    window.clumsy = avatar;
+    const element = document.createElement('clumsy-avatar');
+    document.body.append(element);
+    window.answers = [];
+    for (const name of ['trip', 'bow'])
+      void element.gesture(name).then((answer) => window.answers.push([name, answer]));
+  });
+  await run(100);
+  expect(await page.evaluate(() => window.answers)).toEqual([
+    ['trip', false],
+    ['bow', true],
+  ]);
+  expect(errors.join()).toContain('clumsy-avatar: the gesture "trip" failed');
+  // what defineCustomAvatar returns is what defineAvatar returns
+  expect(await page.evaluate(() => window.clumsy)).toEqual({
+    tag: 'clumsy-avatar',
+    stateEvent: 'clumsy-state',
+    calmState: 'idle',
+    states: ['idle'],
+    expressions: [],
+    gestures: ['trip', 'bow'],
+  });
+
+  await gesture('nod');
+  await run(100);
+  await page.evaluate(() => document.querySelector('box-avatar').remove());
+  expect(await ended()).toBe(false);
+});
+
+test('a gesture asked of an avatar that does not start (hidden) answers false after 4 s', async ({ avatar }) => {
+  const { page, run } = avatar;
+  await page.evaluate(() => {
+    const panel = Object.assign(document.createElement('div'), { style: 'display: none' });
+    const hidden = document.createElement('lively-avatar');
+    document.body.append(panel);
+    panel.append(hidden);
+    window.answer = 'none';
+    void hidden.gesture('nod').then((answer) => (window.answer = answer));
+  });
+  await run(3000);
+  expect(await page.evaluate(() => window.answer)).toBe('none');
+  await run(1500);
+  expect(await page.evaluate(() => window.answer)).toBe(false);
 });
 
 test('a wrong name while using it gives a warning, and the right ones do not', async ({ avatar }) => {
@@ -211,6 +298,10 @@ test('a wrong name while using it gives a warning, and the right ones do not', a
       },
       [state, expression, gesture, input],
     );
+  await use('working', 'smile', 'nod', '[not a selector');
+  await expect.poll(() => warnings).toContain('lively-avatar: nothing on the page matches input="[not a selector"');
+  expect(await page.evaluate(() => document.querySelectorAll('lively-avatar')[0].current)).toBe('working');
+  warnings.length = 0;
   await use('working', 'smile', 'nod', '#box');
   await expect.poll(() => warnings).toEqual(['lively-avatar: there is no expression called "smile". It has: none']);
   warnings.length = 0;

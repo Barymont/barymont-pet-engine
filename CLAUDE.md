@@ -81,11 +81,17 @@ go in `CLAUDE.local.md`, which git ignores.
 - It pauses when not visible (IntersectionObserver); a manual `pause()` wins over that.
 - `state` can be called (`avatar.state('done')`) or assigned (`avatar.state = 'done'`, what React 19 does).
 - **Gestures**: one queue per element. With `needsCalm` they wait up to 4 s for one of `calmStates` and, if it does not
-  come, they are not performed; a state change cuts them. On a cut, the renderer puts its own parts back.
+  come, they are not performed; a state change cuts them. On a cut, the renderer puts its own parts back. **Every promise
+  settles**: one that throws answers `false` (and the error goes to the console) without stopping the queue; one asked of
+  an avatar that does not start in 4 s (hidden) answers `false`; removing the avatar cuts the one playing and answers
+  `false` to every one waiting.
+- `defineAvatar` and `defineCustomAvatar` return the same `Avatar` (tag, event and names), which is what
+  `createAvatarComponent`, the catalog page and the test tools take. `defineCustomAvatar` gets the names in `names`.
 - **Server rendering**: importing the engine and rendering the React component touch neither `window` nor
   `customElements`. In Node, `defineCustomAvatar` defines nothing.
 - **React**: `load` is called when painted; what is asked before is stored and, if it unmounts or fails to load, the
-  gesture answers `false`. With reduced motion it is not loaded and `stillPose` is shown; without
+  gesture answers `false` (and so does every one after a failed load, which is tried again on the next mount). `size`,
+  `sleepAfter`, `label`, `state` and `listensTo` change the element that is there: only reduced motion makes a new one. With reduced motion it is not loaded and `stillPose` is shown; without
   a `stillPose`, it is loaded and draws itself still. The setting is followed while the page is open.
 - **Frames**: what costs is the browser painting the SVG, not computing the poses. While calm (`idle`, `listening` or
   `sleeping`, with nothing else going on) it draws 30 times per second, and all the avatars of the page in the same frames:

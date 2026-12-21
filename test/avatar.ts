@@ -1,5 +1,5 @@
 /* An avatar with round numbers, to check what defineAvatar draws. */
-import { blink, defineAvatar, loop } from '../src/index';
+import { blink, defineAvatar, defineCustomAvatar, loop } from '../src/index';
 
 const drawing = `<svg viewBox="0 0 100 100">
   <g id="body" style="stroke: rgb(4, 5, 6)"><rect x="20" y="20" width="60" height="60"/></g>
@@ -50,4 +50,4 @@ export const Lively = defineAvatar({
   },
 });
 
-Object.assign(window, { Box, Lively, blink, defineAvatar });
+Object.assign(window, { Box, Lively, blink, defineAvatar, defineCustomAvatar });

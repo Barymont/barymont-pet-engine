@@ -3,6 +3,7 @@
    so sleep, text boxes, the gesture queue and accessibility come from there. */
 import {
   defineCustomAvatar,
+  type Avatar,
   type AvatarElement,
   type Renderer,
   type RendererOptions,
@@ -77,18 +78,6 @@ export interface AvatarDefinition<
   /** how it is at its loudest while it speaks (see speak): it goes between the state's pose and this one with the voice.
    *  Usually, only the mouth: { mouth: { scaleY: 1.5 } } */
   voice?: Pose<NoInfer<P>, NoInfer<V>>;
-}
-
-/** What defineAvatar returns: what the avatar can do, to give it to mountCatalogPage, catalogTests and recordAnimations. */
-export interface Avatar<S extends string = string, E extends string = string, G extends string = string> {
-  tag: string;
-  stateEvent: string;
-  calmState: S;
-  states: readonly S[];
-  expressions: readonly E[];
-  gestures: readonly G[];
-  /** it has a `voice` */
-  speaks?: boolean;
 }
 
 /** The element of an avatar, for querySelector to know its methods:
@@ -210,6 +199,7 @@ export function defineAvatar<
   for (const name in lasts) if (!(name in states)) fail(`there is no state called "${name}"`);
   for (const part in gaze) if (!(part in definition.parts)) fail(`there is no part called "${part}"`);
   for (const name of fidgets) if (!(name in gestures)) fail(`there is no gesture called "${name}"`);
+  for (const name in gestures) if (!gestures[name].steps.length) fail(`the gesture "${name}" has no steps`);
   const everyPose = [
     rest,
     keystroke,
@@ -530,10 +520,11 @@ export function defineAvatar<
   const has = (name: string) => name in states;
   const listening = (has('listening') ? 'listening' : 'idle') as State;
   const stateEvent = `${tag}-state`;
-  defineCustomAvatar<State, E, G>({
+  const avatar = defineCustomAvatar<State, E, G>({
     tag,
     stateEvent,
     initialState: 'idle',
+    names: { states: Object.keys(states) as State[], expressions: Object.keys(expressions) as E[] },
     states: { idle: 'idle', listening, sleeping: has('sleeping') ? ('sleeping' as State) : undefined, wake: 'idle' },
     template: STYLE + definition.drawing,
     create,
@@ -545,13 +536,5 @@ export function defineAvatar<
       })) as Partial<Record<G, Scene<State, E, G>>>,
     },
   });
-  return {
-    tag,
-    stateEvent,
-    calmState: 'idle',
-    states: Object.keys(states) as State[],
-    expressions: Object.keys(expressions) as E[],
-    gestures: Object.keys(gestures) as G[],
-    speaks,
-  };
+  return { ...avatar, speaks };
 }

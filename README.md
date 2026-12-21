@@ -294,11 +294,11 @@ states: {
 
 | Method | |
 |---|---|
-| `state(name)` | Changes state, and repeats it if it was already in it |
+| `state(name)` | Changes state, and repeats it if it was already in it. Assigning it (`avatar.state = 'done'`) is like the attribute |
 | `expression(name, duration?)` | Changes its face for a moment |
 | `gesture(name)` | Queues a gesture. Its promise gives `true` if it reached the end, and `false` if it was cut or not performed |
 | `speak(what)` | Moves its mouth with a text, which can arrive in pieces, or with a sound that is playing (an `<audio>` or a `MediaStream`). `null`, quiet. [Examples](docs/chat.md#with-a-voice) |
-| `listen(textBox)` | Listens to a text box |
+| `listen(textBox)`, `unlisten(textBox)` | Listens to a text box, or stops |
 | `keystroke()` | Asks for the reaction to a key |
 | `busy(flag)` | While `true`, it neither falls asleep nor listens |
 | `pause()`, `resume()` | Stops it by hand, even if it is visible |
@@ -375,7 +375,8 @@ calm, and no more than it needs on 120 or 144 Hz screens. You can help it:
 ## Security
 
 It works with a strict Content-Security-Policy: it uses no inline styles or scripts. If yours limits Trusted Types, allow the
-policy called `pet-engine`.
+policy called `pet-engine`, and `'allow-duplicates'` if the page has avatars from more than one package:
+`trusted-types pet-engine 'allow-duplicates'`.
 
 ## When poses are not enough: `defineCustomAvatar`
 
@@ -384,10 +385,12 @@ the movement to you, and keeps the rest: sleep, listening, the gesture queue, pa
 is built on it.
 
 ```ts
-defineCustomAvatar({
+export const MyAvatar = defineCustomAvatar({
   tag: 'my-avatar',
   stateEvent: 'my-avatar-state',
   initialState: 'idle',
+  // all of them, for the catalog page, the tests and the recordings
+  names: { states: ['idle', 'listening', 'thinking', 'sleeping'], expressions: ['happy'] },
   // which of your states the engine uses by itself
   states: { idle: 'idle', listening: 'listening', sleeping: 'sleeping', wake: 'idle' },
   template: '<canvas></canvas>',
@@ -397,7 +400,8 @@ defineCustomAvatar({
 });
 ```
 
-`create` returns the **renderer**, which the engine calls:
+It returns the same as `defineAvatar`, so `createAvatarComponent`, the catalog page and the test tools take it in the same
+way. `create` returns the **renderer**, which the engine calls:
 
 | Member | When | What you do |
 |---|---|---|
