@@ -199,8 +199,9 @@ without moving.
 - Delete `look.mjs` and `look.png` if the project does not keep them.
 - Show the picture, say how to open the catalog page and what you did not check.
 
-If what is asked for does not fit in poses (canvas, Lottie, an animation already made with GSAP), use `defineCustomAvatar`: it is
-in the README of the package.
+If something does not fit in poses but the rest does (a line that bends, sparks), keep the poses and add `onFrame`, with only
+that. If nothing fits (canvas, Lottie, an animation already made with GSAP), use `defineCustomAvatar`. Both are in the README
+of the package.
 
 There are three complete examples, each one a drawing and its poses, in
 https://github.com/Barymont/barymont-pet-engine/tree/main/example: a robot (Nox), a chameleon (Camo)

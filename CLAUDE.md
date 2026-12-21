@@ -66,6 +66,9 @@ go in `CLAUDE.local.md`, which git ignores.
   goes back the same way. Its time only runs while it is not paused.
 - `gaze` is added to the pose's `x` and `y`, only in `idle` and `listening` and with no gesture on: everywhere else the
   pose says where it looks. A fidget is a gesture outside the queue, so that one that is asked for never waits for it.
+- `onFrame` is the step between poses and a renderer: the avatar's code, after `paint`, on every frame it draws (30 per
+  second when calm). Not while paused; with reduced motion, once on every change, with `still`. If it throws, it is not
+  called again and the console says why once (an error on every frame would bury everything else).
 - The avatar's names do the work: `listening` and `sleeping` are used if they exist. In Node it defines no element and
   only returns its catalogue, which is what the tests, the recordings and a server read.
 - `defineCustomAvatar` puts `template` in the shadow root on connecting and calls `create` when the element has a size and the

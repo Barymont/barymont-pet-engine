@@ -40,6 +40,19 @@ export type Pose<P extends string = string, V extends string = string> = { [K in
  *  `ease: 'bounce'` it goes a little too far and comes back. */
 export type Step<P extends string = string, V extends string = string> = Pose<P, V> & { ms: number; ease?: 'bounce' };
 
+/** What onFrame gets on every frame. */
+export interface Frame<S extends string = string> {
+  state: S;
+  /** seconds since that state started */
+  t: number;
+  /** seconds since the previous frame (0 when it is still) */
+  elapsed: number;
+  /** with reduced motion it is still: it is called once on every change, to draw it as it is */
+  still: boolean;
+  /** how loud it is speaking, from 0 to 1 */
+  voice: number;
+}
+
 export interface AvatarDefinition<
   P extends string,
   V extends string,
@@ -78,6 +91,10 @@ export interface AvatarDefinition<
   /** how it is at its loudest while it speaks (see speak): it goes between the state's pose and this one with the voice.
    *  Usually, only the mouth: { mouth: { scaleY: 1.5 } } */
   voice?: Pose<NoInfer<P>, NoInfer<V>>;
+  /** code for what poses cannot say (particles, a line that bends…), after the poses are drawn. It is called once for
+   *  each avatar on the page, with its <svg>, and returns what to do on each frame; keep in it what that avatar needs.
+   *  It is not called while paused. Change only that <svg> */
+  onFrame?: (svg: SVGSVGElement) => (frame: Frame<NoInfer<S> | 'idle'>) => void;
 }
 
 /** The element of an avatar, for querySelector to know its methods:
@@ -265,6 +282,17 @@ export function defineAvatar<
     const written = new Map<string, string>();
     const looking = definition.gaze ? createGaze(svg) : null;
     const eyes = pieces.filter(({ reach }) => reach);
+    let everyFrame = definition.onFrame?.(svg);
+    /** The avatar's own code: if it fails, it says why once and is not called again. */
+    const frameCode = (elapsed: number) => {
+      if (!everyFrame) return;
+      try {
+        everyFrame({ state: current, t: still ? 0 : time - stateSince, elapsed, still, voice: options.voice() });
+      } catch (error) {
+        everyFrame = undefined;
+        console.error(`${tag}: onFrame failed, and it is not called again:`, error);
+      }
+    };
     let textBox = options.input;
 
     let current = options.state;
@@ -416,6 +444,7 @@ export function defineAvatar<
         if (speed) turned[name] = ((turned[name] ?? 0) + speed * elapsed) % 360;
       }
       paint();
+      frameCode(elapsed);
       busy = loud || gesture !== null || time - moveSince < TRANSITION_S || !CALM.includes(current);
     };
     const start = () => {
@@ -429,6 +458,7 @@ export function defineAvatar<
       if (!still) return;
       compute();
       paint();
+      frameCode(0);
     };
     const setState = (state: State) => {
       check('state', state, states);
@@ -471,6 +501,7 @@ export function defineAvatar<
     moveSince = time - TRANSITION_S;
     compute();
     paint();
+    frameCode(0);
     start();
     return {
       state: setState,
