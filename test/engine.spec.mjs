@@ -137,6 +137,31 @@ test('removed from the page: destroys, stops listening and does not fall asleep'
   assert(!entries.includes('state:listening') && !entries.includes('state:sleeping'), `still acting: ${entries}`);
 });
 
+test('state() before it starts is kept, and removing the attribute leaves it where it is', async ({ open }) => {
+  const page = await open();
+  await make(page, {}, { hidden: true });
+  await avatar(page, "avatar.state('busy')");
+  await stage(page, '');
+  await page.screenshot();
+  assert((await current(page)) === 'busy', `is ${await current(page)}`);
+  await avatar(page, "avatar.removeAttribute('state')");
+  assert((await current(page)) === 'busy', `after removing the attribute: ${await current(page)}`);
+});
+
+test('unlisten: typing in that box no longer makes it listen', async ({ open }) => {
+  const page = await open();
+  await make(page, { 'sleep-after': '0' }, { box: true });
+  await avatar(
+    page,
+    "(avatar.listen(document.getElementById('box')), avatar.unlisten(document.getElementById('box')))",
+  );
+  await type(page, 'h');
+  assert((await current(page)) === 'idle', `is ${await current(page)}`);
+  await avatar(page, "avatar.listen(document.getElementById('box'))");
+  await type(page, 'hi');
+  assert((await current(page)) === 'listening', `listening again: ${await current(page)}`);
+});
+
 test('a click while asleep wakes it (states.wake), without the renderer reacting to it', async ({ open }) => {
   const page = await open();
   await make(page, { state: 'sleeping', 'sleep-after': '0' });
@@ -372,6 +397,35 @@ test('React mounts the avatar with its state, size and sleep-after, and follows 
   );
 });
 
+test('React: a new size or sleepAfter changes the same avatar, without making another', async ({ open }) => {
+  const page = await open('react.html');
+  await page.clock.runFor(500);
+  await page.waitForSelector('test-avatar', { state: 'attached' });
+  await page.evaluate(() => {
+    window.first = document.querySelector('test-avatar');
+    window.setSize(200);
+    window.setSleepAfter(5000);
+  });
+  await page.clock.runFor(100);
+  const after = await page.evaluate(() => {
+    const avatar = document.querySelector('test-avatar');
+    return { same: avatar === window.first, width: avatar.style.width, sleepAfter: avatar.getAttribute('sleep-after') };
+  });
+  expect(after).toEqual({ same: true, width: '200px', sleepAfter: '5000' });
+});
+
+test('React: if the engine does not load, every gesture answers false', async ({ open }) => {
+  const page = await open('react.html?fail-load');
+  await page.evaluate(() => {
+    window.answers = [];
+    void window.avatar.gesture('wave').then((answer) => window.answers.push(answer));
+  });
+  await page.clock.runFor(500);
+  await expect.poll(() => page.evaluate(() => window.answers)).toEqual([false]);
+  await page.evaluate(() => void window.avatar.gesture('ping').then((answer) => window.answers.push(answer)));
+  await expect.poll(() => page.evaluate(() => window.answers)).toEqual([false, false]);
+});
+
 test('React: gestures and expressions from the ref', async ({ open }) => {
   const page = await open('react.html');
   await page.clock.runFor(500);
@@ -502,7 +556,8 @@ test('capture mode: only one avatar, in calm, and the gesture after 800 ms', asy
 
 test('recordAnimations records a WebP from the capture mode', async ({ browserName }) => {
   test.skip(browserName !== 'chromium', 'it opens its own Chromium');
-  const outDir = pathToFileURL(`${tmpdir()}/pet-engine-record-${process.pid}/`);
+  // without the slash at the end, as people write it
+  const outDir = pathToFileURL(`${tmpdir()}/pet-engine-record-${process.pid}`);
   await recordAnimations({
     ...CATALOG,
     root: 'test',
@@ -512,7 +567,7 @@ test('recordAnimations records a WebP from the capture mode', async ({ browserNa
     only: ['ping'],
     seconds: { state: 1, expression: 1, gesture: 1 }, // the square goes away halfway
   });
-  const { pages, loop, format } = await sharp(await readFile(new URL('gesture-ping.webp', outDir))).metadata();
+  const { pages, loop, format } = await sharp(await readFile(new URL(`${outDir.href}/gesture-ping.webp`))).metadata();
   expect({ format, loop, moves: pages > 1 }).toEqual({ format: 'webp', loop: 0, moves: true });
 });
 

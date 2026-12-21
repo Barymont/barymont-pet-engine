@@ -21,11 +21,25 @@ const HELP = `Usage:
   pet-engine check <drawing>               is this drawing ready to be animated? An .svg, or the .ts or .js
                                            that exports it`;
 const PACKAGE = fileURLToPath(import.meta.url).replace(/(dist|src)[\\/][^\\/]+$/, '');
+// names an element cannot have (they were taken before custom elements existed)
+const RESERVED = [
+  'annotation-xml',
+  'color-profile',
+  'font-face',
+  'font-face-src',
+  'font-face-uri',
+  'font-face-format',
+  'font-face-name',
+  'missing-glyph',
+];
 
 /** The SVG of a file, or the one exported by a module, such as drawing.ts. */
 async function readDrawing(file: string): Promise<string> {
   if (!/\.[mc]?[jt]s$/.test(file)) return readFile(file, 'utf8');
-  const module = (await import(pathToFileURL(resolve(file)).href)) as Record<string, unknown>;
+  const module = (await import(pathToFileURL(resolve(file)).href).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ERR_UNKNOWN_FILE_EXTENSION') throw error;
+    throw new Error(`Node ${process.versions.node} cannot read .ts files: use Node 22.18 or later, or give the .svg.`);
+  })) as Record<string, unknown>;
   const drawing = Object.values(module).find((value) => typeof value === 'string' && value.includes('<svg'));
   if (typeof drawing !== 'string') throw new Error(`${file} does not export a drawing: a string with an <svg>.`);
   return drawing;
@@ -79,34 +93,57 @@ ${looks ? `  gaze: { ${key(looks)}: 4 },\n` : ''}});
 }
 
 interface Project {
+  /** the folder of its package.json */
+  root: string;
   dependencies: Record<string, string>;
   typescript: boolean;
   /** what installs a package in it */
   install: string;
 }
 
-/** The project of this folder, if there is one. */
+const LOCKFILES: [manager: string, lockfile: RegExp][] = [
+  ['pnpm', /^pnpm-lock\.yaml$/],
+  ['yarn', /^yarn\.lock$/],
+  ['bun', /^bun\.lockb?$/],
+  ['npm', /^package-lock\.json$/],
+];
+
+/** This folder and the ones above it, nearest first. */
+function upFrom(folder: string): string[] {
+  const parent = dirname(folder);
+  return parent === folder ? [folder] : [folder, ...upFrom(parent)];
+}
+
+/** The package manager of the project: the lockfile nearest to here (in a monorepo, it is above), or what runs this. */
+async function packageManager(): Promise<string> {
+  for (const folder of upFrom(resolve('.'))) {
+    const files: string[] = await readdir(folder).catch(() => []);
+    const found = LOCKFILES.find(([, lockfile]) => files.some((file) => lockfile.test(file)));
+    if (found) return found[0];
+  }
+  const running = process.env.npm_config_user_agent?.split('/')[0];
+  return LOCKFILES.some(([manager]) => manager === running) ? running! : 'npm';
+}
+
+/** The project this folder is in, if there is one: its package.json may be in a folder above. */
 async function currentProject(): Promise<Project | undefined> {
-  const files = await readdir('.');
-  if (!files.includes('package.json')) return undefined;
-  const { dependencies, devDependencies } = JSON.parse(await readFile('package.json', 'utf8')) as Record<
-    string,
-    Record<string, string> | undefined
-  >;
-  const all = { ...devDependencies, ...dependencies };
-  const uses = (manager: string, lockfile: RegExp) =>
-    files.some((file) => lockfile.test(file)) || process.env.npm_config_user_agent?.startsWith(`${manager}/`);
-  return {
-    dependencies: all,
-    typescript: 'typescript' in all || files.includes('tsconfig.json'),
-    install: uses('pnpm', /^pnpm-lock/)
-      ? 'pnpm add'
-      : uses('yarn', /^yarn\.lock$/)
-        ? 'yarn add'
-        : uses('bun', /^bun\.lockb?$/)
-          ? 'bun add'
-          : 'npm install',
-  };
+  for (const root of upFrom(resolve('.'))) {
+    const files: string[] = await readdir(root).catch(() => []);
+    if (!files.includes('package.json')) continue;
+    const { dependencies, devDependencies } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as Record<
+      string,
+      Record<string, string> | undefined
+    >;
+    const all = { ...devDependencies, ...dependencies };
+    const manager = await packageManager();
+    return {
+      root,
+      dependencies: all,
+      typescript: 'typescript' in all || files.includes('tsconfig.json'),
+      install: manager === 'npm' ? 'npm install' : `${manager} add`,
+    };
+  }
+  return undefined;
 }
 
 /** Only the avatar, in the project that is already here. */
@@ -158,13 +195,15 @@ async function create(name: string, file: string | undefined, standalone: boolea
   if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(slug)) {
     throw new Error(`"${slug}" is not a good name: use lower-case letters, numbers and hyphens, such as my-avatar.`);
   }
+  if (RESERVED.includes(slug))
+    throw new Error(`"${slug}" is a name that browsers keep for themselves: choose another.`);
   // an element's name needs a hyphen
   const tag = slug.includes('-') ? slug : `${slug}-avatar`;
   const component = slug.replace(/(^|-)([a-z0-9])/g, (_, __, letter: string) => letter.toUpperCase());
   const project = standalone ? undefined : await currentProject();
   // with a name alone, where the project has its components; with a path, there
   const places = project && slug === name ? ['src/components', 'components', 'src'] : [];
-  const place = places.find((path) => existsSync(path)) ?? '.';
+  const place = places.map((path) => join(project!.root, path)).find((path) => existsSync(path)) ?? '.';
   const folder = resolve(place, name);
   const svg = file === undefined ? undefined : await readDrawing(file);
   const report = svg === undefined ? undefined : checkDrawing(svg);
@@ -202,7 +241,9 @@ async function create(name: string, file: string | undefined, standalone: boolea
   }
   await writeFile(join(folder, 'avatar.ts'), code.avatar);
   await writeFile(join(folder, 'drawing.ts'), code.drawing);
-  console.log(`\nCreated <${tag}> in ${folder}. Now:\n\n  cd ${name}\n  npm install\n  npm run dev`);
+  const manager = await packageManager();
+  const go = /\s/.test(name) ? JSON.stringify(name) : name;
+  console.log(`\nCreated <${tag}> in ${folder}. Now:\n\n  cd ${go}\n  ${manager} install\n  ${manager} run dev`);
 }
 
 try {

@@ -1,7 +1,7 @@
 /* What runs in Node and not in the browser: rendering on a server, checking a drawing and the pet-engine command (dist,
    so it needs a build). */
 import { execFile, spawn } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,10 +19,15 @@ const SVG = `<?xml version="1.0"?><svg viewBox="0 0 10 10" width="10">
 
 const CLI = new URL('../dist/cli.js', import.meta.url).pathname;
 /** Runs the command and gives what it prints and its exit code. */
-const run = (cwd, ...args) =>
+const run = (cwd, ...args) => runWith({}, cwd, ...args);
+/** The same, with these environment variables. */
+const runWith = (env, cwd, ...args) =>
   new Promise((resolve) => {
-    execFile('node', [CLI, ...args], { cwd }, (error, out, err) =>
-      resolve({ code: error?.code ?? 0, text: out + err }),
+    execFile(
+      'node',
+      [CLI, ...args],
+      { cwd, env: { ...process.env, npm_config_user_agent: '', ...env } },
+      (error, out, err) => resolve({ code: error?.code ?? 0, text: out + err }),
     );
   });
 const folder = () => mkdtemp(join(tmpdir(), 'pet-engine-'));
@@ -167,6 +172,15 @@ test('create inside a project: with its components, or where it is asked', async
   expect(await created('./here')).toBe('here');
 });
 
+test('create from a folder inside a project: the project is the one above, and so is its lockfile', async () => {
+  const cwd = await project({}, { 'yarn.lock': '' });
+  await mkdir(join(cwd, 'src/pages'));
+  const { text } = await runWith({ npm_config_user_agent: 'pnpm/10.0.0' }, join(cwd, 'src/pages'), 'create', 'otter');
+  expect(await files(cwd)).toEqual(['package.json', 'src/otter/avatar.js', 'src/otter/drawing.js', 'yarn.lock']);
+  expect(text).toContain('yarn add @barymont/pet-engine');
+  expect((await run(cwd, 'create', 'font-face')).text).toContain('browsers keep for themselves');
+});
+
 test('create --standalone: a project of its own, even inside another', async () => {
   const cwd = await project({});
   expect((await run(cwd, 'create', 'otter', '--standalone')).text).toContain('npm run dev');
@@ -175,6 +189,9 @@ test('create --standalone: a project of its own, even inside another', async () 
 
 test('preview: each animation, the changes as they are saved, and nothing written in the project', async ({ page }) => {
   const cwd = await project({}, { 'tsconfig.json': '{}', 'secret.txt': 'secret' });
+  const outside = await folder();
+  await writeFile(join(outside, 'secret.js'), 'secret');
+  await symlink(outside, join(cwd, 'link'));
   await run(cwd, 'create', 'otter');
   const before = await files(cwd);
   const server = spawn('node', [CLI, 'preview', 'src/otter', '--background', 'rgb(1, 2, 3)'], { cwd });
@@ -197,14 +214,20 @@ test('preview: each animation, the changes as they are saved, and nothing writte
     await expect(page.locator('pre')).toContainText('nothing in the drawing matches "#nothing"');
 
     // only the modules of the project, and only from this machine
-    const status = (path, host = new URL(address).host) =>
+    const status = (path, host = new URL(address).host, headers = {}) =>
       new Promise((resolve) =>
-        request(`${address}/`, { path, headers: { host } }, (response) => resolve(response.resume().statusCode)).end(),
+        request(`${address}/`, { path, headers: { host, ...headers } }, (response) =>
+          resolve(response.resume().statusCode),
+        ).end(),
       );
     expect(await status('/project/src/otter/drawing')).toBe(200);
     expect(await status('/project/secret.txt')).toBe(404);
     expect(await status('/project/..%2F..%2Fetc%2Fhosts')).toBe(404);
     expect(await status('/project/src/otter/drawing', 'other.example')).toBe(403);
+    expect(await status('/project/link/secret.js')).toBe(404);
+    expect(await status('/project/%E0%A4%A')).toBe(404);
+    // a <script src> on another web
+    expect(await status('/project/src/otter/drawing', undefined, { 'sec-fetch-site': 'cross-site' })).toBe(403);
   } finally {
     server.kill();
   }

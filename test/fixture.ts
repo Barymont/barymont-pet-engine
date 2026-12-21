@@ -89,6 +89,7 @@ function drawing(id: string, ms: number): Scene<S, E, G>['perform'] {
 const definition = {
   stateEvent: 'test-state',
   initialState: 'idle',
+  names: { states: ['idle', 'listening', 'sleeping', 'busy', 'happy'], expressions: ['smile'] },
   template: TEMPLATE,
   create,
   gestures: {
@@ -100,7 +101,7 @@ const definition = {
   },
 } as const;
 
-defineCustomAvatar<S, E, G>({
+export const TestAvatar = defineCustomAvatar<S, E, G>({
   ...definition,
   tag: 'test-avatar',
   states: { idle: 'idle', listening: 'listening', sleeping: 'sleeping', wake: 'idle' },

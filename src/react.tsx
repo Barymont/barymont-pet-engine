@@ -53,36 +53,27 @@ export type AvatarAttributes<A extends Avatar> =
       }
     : never;
 
-export interface AvatarComponentOptions {
-  /** the avatar's element tag, e.g. 'nox-avatar' */
-  tag: string;
-  /** loads the module that defines the element (a dynamic import, so the engine is only loaded when painted) */
-  load: () => Promise<unknown>;
-}
-
 interface PendingAction<S extends string, E extends string, G extends string> {
   run: (avatar: AvatarElement<S, E, G>) => void;
   drop: () => void;
 }
 
-/** For an avatar made with defineAvatar: `createAvatarComponent(() => import('./nox').then((module) => module.Nox))`. The
- *  names of its states, expressions and gestures come from it. */
+/** The React component of an avatar made with defineAvatar or defineCustomAvatar, which loads it (with a dynamic import)
+ *  the first time it is painted: `createAvatarComponent(() => import('./nox').then((module) => module.Nox))`. The names
+ *  of its states, expressions and gestures come from it. */
 export function createAvatarComponent<S extends string, E extends string, G extends string>(
   load: () => Promise<Avatar<S, E, G>>,
-): (props: AvatarProps<S, E, G>) => JSX.Element;
-/** For one made with defineCustomAvatar. */
-export function createAvatarComponent<S extends string, E extends string, G extends string>(
-  options: AvatarComponentOptions,
-): (props: AvatarProps<S, E, G>) => JSX.Element;
-export function createAvatarComponent<S extends string, E extends string, G extends string>(
-  options: AvatarComponentOptions | (() => Promise<Avatar<S, E, G>>),
 ): (props: AvatarProps<S, E, G>) => JSX.Element {
-  const load =
-    typeof options === 'function'
-      ? () => options().then(({ tag }) => tag)
-      : () => options.load().then(() => options.tag);
   let loading: Promise<string> | null = null;
-  const loadOnce = () => (loading ??= load());
+  // if it does not load (the network), it is tried again the next time it is painted
+  const loadOnce = () =>
+    (loading ??= load().then(
+      ({ tag }) => tag,
+      (error: unknown) => {
+        loading = null;
+        throw error;
+      },
+    ));
 
   return function Avatar({
     state,
@@ -97,7 +88,9 @@ export function createAvatarComponent<S extends string, E extends string, G exte
     const slot = useRef<HTMLSpanElement>(null);
     const avatar = useRef<AvatarElement<S, E, G> | null>(null);
     const pending = useRef<PendingAction<S, E, G>[]>([]);
-    const latest = useRef({ state, listensTo, sleepAfter, label });
+    // it did not load: what is asked for now is answered at once
+    const failed = useRef(false);
+    const latest = useRef({ state, size, listensTo, sleepAfter, label });
     const reducedMotion = useSyncExternalStore(
       watchReducedMotion,
       () => window.matchMedia(REDUCED_MOTION).matches,
@@ -107,13 +100,14 @@ export function createAvatarComponent<S extends string, E extends string, G exte
     const [ready, setReady] = useState(false);
 
     useEffect(() => {
-      latest.current = { state, listensTo, sleepAfter, label };
+      latest.current = { state, size, listensTo, sleepAfter, label };
     });
 
     useImperativeHandle(ref, () => {
       function whenReady(action: PendingAction<S, E, G>): void {
-        if (avatar.current === null) pending.current.push(action);
-        else action.run(avatar.current);
+        if (avatar.current !== null) action.run(avatar.current);
+        else if (failed.current) action.drop();
+        else pending.current.push(action);
       }
 
       return {
@@ -143,8 +137,19 @@ export function createAvatarComponent<S extends string, E extends string, G exte
     }, [state]);
 
     useEffect(() => {
-      if (listensTo !== null) avatar.current?.listen(listensTo);
+      if (listensTo === null) return undefined;
+      avatar.current?.listen(listensTo);
+      return () => avatar.current?.unlisten(listensTo);
     }, [listensTo]);
+
+    useEffect(() => {
+      if (sleepAfter === undefined) avatar.current?.removeAttribute('sleep-after');
+      else avatar.current?.setAttribute('sleep-after', String(sleepAfter));
+    }, [sleepAfter]);
+
+    useEffect(() => {
+      if (avatar.current) avatar.current.style.width = `${size}px`;
+    }, [size]);
 
     useEffect(() => {
       if (label === undefined) avatar.current?.removeAttribute('aria-label');
@@ -155,6 +160,7 @@ export function createAvatarComponent<S extends string, E extends string, G exte
       if (!animated) return undefined;
 
       let cancelled = false;
+      failed.current = false;
       const dropPending = () => pending.current.splice(0).forEach((action) => action.drop());
 
       loadOnce()
@@ -167,7 +173,7 @@ export function createAvatarComponent<S extends string, E extends string, G exte
           element.setAttribute('state', initial.state);
           if (initial.sleepAfter !== undefined) element.setAttribute('sleep-after', String(initial.sleepAfter));
           if (initial.label !== undefined) element.setAttribute('aria-label', initial.label);
-          element.style.width = `${size}px`;
+          element.style.width = `${initial.size}px`;
           target.append(element);
           avatar.current = element;
           if (initial.listensTo !== null) element.listen(initial.listensTo);
@@ -175,6 +181,7 @@ export function createAvatarComponent<S extends string, E extends string, G exte
           setReady(true);
         })
         .catch(() => {
+          failed.current = true;
           dropPending();
           if (!cancelled) setReady(false);
         });
@@ -186,7 +193,7 @@ export function createAvatarComponent<S extends string, E extends string, G exte
         avatar.current = null;
         setReady(false);
       };
-    }, [animated, size]);
+    }, [animated]);
 
     const box: CSSProperties = { position: 'relative', display: 'inline-flex', flexShrink: 0, width: size };
 

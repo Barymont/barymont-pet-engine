@@ -227,6 +227,25 @@ async function openClip(
   return page;
 }
 
+/** Runs it with the page's server and a browser, and closes both also when something fails (a browser that is not
+ *  installed), so that the process does not stay open. */
+async function withBrowser(options: ClipOptions, run: (browser: Browser) => Promise<void>): Promise<void> {
+  const server = await startServer(options);
+  try {
+    const browser = await chromium.launch({ args: SAME_PAINT });
+    try {
+      await run(browser);
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await server.close();
+  }
+}
+
+/** A folder's URL, with its slash at the end: without it, what goes inside would go next to it. */
+const folderOf = (url: URL) => (url.href.endsWith('/') ? url : new URL(`${url.href}/`));
+
 export interface RecordOptions extends ClipOptions {
   /** where they go: <kind>-<name>.webp */
   outDir: URL;
@@ -243,11 +262,10 @@ export async function recordAnimations(options: RecordOptions): Promise<void> {
   const fps = options.fps ?? 15;
   const seconds = options.seconds ?? { state: 3, expression: 1.6, gesture: 4.4 };
 
-  const server = await startServer(options);
-  const browser = await chromium.launch({ args: SAME_PAINT });
-  await mkdir(options.outDir, { recursive: true });
+  const outDir = folderOf(options.outDir);
+  await mkdir(outDir, { recursive: true });
 
-  try {
+  await withBrowser(options, async (browser) => {
     for (const clip of clipsOf(options)) {
       const { kind, name } = clip;
       const errors: string[] = [];
@@ -265,14 +283,11 @@ export async function recordAnimations(options: RecordOptions): Promise<void> {
       const webp = await sharp(shots, { join: { animated: true } })
         .webp({ loop: 0, delay: shots.map(() => Math.round(1000 / fps)), smartSubsample: true })
         .toBuffer();
-      await writeFile(new URL(`${kind}-${name}.webp`, options.outDir), webp);
+      await writeFile(new URL(`${kind}-${name}.webp`, outDir), webp);
       console.log(`${kind}-${name}.webp`);
       await page.close();
     }
-  } finally {
-    await browser.close();
-    await server.close();
-  }
+  });
 }
 
 export interface StillOptions extends ClipOptions {
@@ -283,11 +298,10 @@ export interface StillOptions extends ClipOptions {
 /** Saves each state, still, as an SVG image that needs nothing else: to show while the avatar loads, in an email or in a
  *  long list. It is what who asks for reduced motion sees. For avatars made with defineAvatar. */
 export async function recordStills(options: StillOptions): Promise<void> {
-  const server = await startServer(options);
-  const browser = await chromium.launch({ args: SAME_PAINT });
-  await mkdir(options.outDir, { recursive: true });
+  const outDir = folderOf(options.outDir);
+  await mkdir(outDir, { recursive: true });
 
-  try {
+  await withBrowser(options, async (browser) => {
     for (const clip of clipsOf({ ...options, expressions: [], gestures: [] })) {
       const errors: string[] = [];
       const page = await openClip(browser, options, clip, errors, { reducedMotion: 'reduce' });
@@ -304,14 +318,11 @@ export async function recordStills(options: StillOptions): Promise<void> {
         copy.prepend(style);
         return new XMLSerializer().serializeToString(copy);
       });
-      await writeFile(new URL(`${clip.name}.svg`, options.outDir), svg);
+      await writeFile(new URL(`${clip.name}.svg`, outDir), svg);
       console.log(`${clip.name}.svg`);
       await page.close();
     }
-  } finally {
-    await browser.close();
-    await server.close();
-  }
+  });
 }
 
 export interface ContactSheetOptions extends ClipOptions {
@@ -332,10 +343,7 @@ export interface ContactSheetOptions extends ClipOptions {
 export async function contactSheet(options: ContactSheetOptions): Promise<void> {
   const moments = options.moments ?? [100, 400, 800, 1300, 2000, 3000];
   const size = options.size ?? (options.only?.length ? 320 : 180);
-  const server = await startServer(options);
-  const browser = await chromium.launch({ args: SAME_PAINT });
-
-  try {
+  await withBrowser(options, async (browser) => {
     const rows: string[] = [];
     for (const clip of clipsOf(options)) {
       const errors: string[] = [];
@@ -373,8 +381,5 @@ export async function contactSheet(options: ContactSheetOptions): Promise<void> 
     await sheet
       .locator('table')
       .screenshot({ path: options.outFile instanceof URL ? fileURLToPath(options.outFile) : options.outFile });
-  } finally {
-    await browser.close();
-    await server.close();
-  }
+  });
 }
