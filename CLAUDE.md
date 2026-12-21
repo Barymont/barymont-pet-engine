@@ -26,7 +26,7 @@ go in `CLAUDE.local.md`, which git ignores.
 - **Publishing** goes to npm from `publish.yml`, with trusted publishing and no stored token. release-please decides the
   version and writes `CHANGELOG.md` from the commit messages, so they are [conventional](https://www.conventionalcommits.org):
   `feat:`, `fix:`, and `feat!:` for what breaks something. Neither is edited by hand.
-- **Actions are pinned to a commit**, with the version next to it, and Dependabot updates them. A new one goes in the same
+- **Actions are pinned to a commit**, with the version next to it, and Dependabot updates them (and, once a month, the development tools, except `@playwright/test`, which goes with its Docker image). A new one goes in the same
   way: `uses: owner/action@<commit> # v1.2.3`.
 - **Browsers**: the engine's tests run in Chromium, Firefox and WebKit. Screenshots are compared only in Chromium.
 - **Relative imports carry `.js`**: they go as they are to the `.d.ts`, and without it Node does not find the types.
