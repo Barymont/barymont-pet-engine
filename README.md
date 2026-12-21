@@ -41,6 +41,7 @@ Is it for the assistant of an AI chat? See [how to connect it](docs/chat.md).
 | A pose for `sleeping` | Falls asleep when there is no activity and wakes up on a click |
 | How its mouth is at its loudest | Opens it with the text as it arrives, or with the sound of a voice |
 | The steps of a gesture | Performs them in order, queues them and cuts them if something more important happens |
+| A little code of your own, for what poses cannot say | Runs it on every frame, and pauses it with the rest ([`onFrame`](#when-poses-are-almost-enough-onframe)) |
 | Nothing | Reduced motion, screen readers, starting up and cleaning up |
 | Nothing | The React component, and the tools to see it, test it and record it |
 
