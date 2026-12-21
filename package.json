@@ -68,21 +68,21 @@
     "check:package": "publint --strict && attw --pack . --profile esm-only"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
+    "@arethetypeswrong/cli": "^0.18.6",
     "@playwright/test": "1.65.1",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.2",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": ">=0.34",
-    "typescript": "7.0.2",
-    "vite": "8.3.8"
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
   },
   "peerDependencies": {
     "@playwright/test": ">=1.65",
