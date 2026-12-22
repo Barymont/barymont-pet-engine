@@ -52,7 +52,7 @@ npx @barymont/pet-engine create my-avatar               # an avatar that already
 npx @barymont/pet-engine create my-avatar drawing.svg   # with your drawing: it blinks, looks and breathes
 ```
 
-**In your project**, run it where its `package.json` is. It adds only the avatar, and says how to install the engine and use it:
+**In your project**, run it in any of its folders. It adds only the avatar, and says how to install the engine and use it:
 
 ```
 src/components/my-avatar/
@@ -300,7 +300,7 @@ onFrame: (svg) => {
 Each frame gets the `state`, `t` (seconds since that state started), `elapsed` (seconds since the previous frame), `still`
 and `voice` (how loud it is speaking, from 0 to 1). Pausing, reduced motion and the gesture queue are still the engine's:
 while it is paused it is not called, and with reduced motion it is called once on every change, with `still` true. If it
-fails, the console says why, once, and it is not called again. Change only that `<svg>`: what you add to it goes when the
+fails, the console says why, once, it is not called again and the poses go on. Change only that `<svg>`: what you add to it goes when the
 avatar does.
 
 ## Use an avatar
