@@ -390,11 +390,8 @@ test('React mounts the avatar with its state, size and sleep-after, and follows 
     `element: ${JSON.stringify(element)}`,
   );
   await page.evaluate(() => window.setAvatarState('busy'));
-  await page.clock.runFor(100);
-  assert(
-    (await page.evaluate(() => document.querySelector('test-avatar').current)) === 'busy',
-    'did not follow the prop',
-  );
+  // React paints in real time, not with the stopped clock
+  await expect.poll(() => page.evaluate(() => document.querySelector('test-avatar').current)).toBe('busy');
 });
 
 test('React: a new size or sleepAfter changes the same avatar, without making another', async ({ open }) => {
@@ -406,12 +403,17 @@ test('React: a new size or sleepAfter changes the same avatar, without making an
     window.setSize(200);
     window.setSleepAfter(5000);
   });
-  await page.clock.runFor(100);
-  const after = await page.evaluate(() => {
-    const avatar = document.querySelector('test-avatar');
-    return { same: avatar === window.first, width: avatar.style.width, sleepAfter: avatar.getAttribute('sleep-after') };
-  });
-  expect(after).toEqual({ same: true, width: '200px', sleepAfter: '5000' });
+  const now = () =>
+    page.evaluate(() => {
+      const avatar = document.querySelector('test-avatar');
+      return {
+        same: avatar === window.first,
+        width: avatar.style.width,
+        sleepAfter: avatar.getAttribute('sleep-after'),
+      };
+    });
+  // React paints in real time, not with the stopped clock
+  await expect.poll(now).toEqual({ same: true, width: '200px', sleepAfter: '5000' });
 });
 
 test('React: if the engine does not load, every gesture answers false', async ({ open }) => {
