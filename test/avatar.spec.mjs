@@ -374,6 +374,30 @@ test('onFrame: its own code on every frame, one for each avatar, not while pause
   expect(errors[0]).toContain('ticking-avatar: onFrame failed, and it is not called again');
 });
 
+test('onFrame that fails when it is prepared: it says so once, and the poses go on', async ({ avatar }) => {
+  const { page, run } = avatar;
+  const errors = [];
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  await page.evaluate(() => {
+    window.defineAvatar({
+      tag: 'typo-avatar',
+      drawing: '<svg viewBox="0 0 10 10"><g id="body"><rect width="10" height="10"/></g></svg>',
+      parts: { body: '#body' },
+      states: { idle: {}, working: { body: { x: 5 } } },
+      onFrame: (svg) => svg.querySelector('#nothing').getTotalLength(),
+    });
+    document.body.append(document.createElement('typo-avatar'));
+    document.querySelector('typo-avatar').state('working');
+  });
+  await run(1000);
+  const place = await page.evaluate(() =>
+    document.querySelector('typo-avatar').shadowRoot.querySelector('#body').getAttribute('transform'),
+  );
+  expect(place).toContain('translate(10 5)');
+  expect(errors).toHaveLength(1);
+  expect(errors[0]).toContain('typo-avatar: onFrame failed, and it is not called again');
+});
+
 test('onFrame with reduced motion: once on every change, still', async ({ avatar }) => {
   const { page, run } = avatar;
   await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -282,17 +282,21 @@ export function defineAvatar<
     const written = new Map<string, string>();
     const looking = definition.gaze ? createGaze(svg) : null;
     const eyes = pieces.filter(({ reach }) => reach);
-    let everyFrame = definition.onFrame?.(svg);
-    /** The avatar's own code: if it fails, it says why once and is not called again. */
-    const frameCode = (elapsed: number) => {
-      if (!everyFrame) return;
+    // the avatar's own code: if it fails, also when it is prepared, it says why once and the poses go on without it
+    let everyFrame: ReturnType<NonNullable<typeof definition.onFrame>> | undefined;
+    const attempt = (run: () => void) => {
       try {
-        everyFrame({ state: current, t: still ? 0 : time - stateSince, elapsed, still, voice: options.voice() });
+        run();
       } catch (error) {
         everyFrame = undefined;
         console.error(`${tag}: onFrame failed, and it is not called again:`, error);
       }
     };
+    attempt(() => (everyFrame = definition.onFrame?.(svg)));
+    const frameCode = (elapsed: number) =>
+      attempt(() =>
+        everyFrame?.({ state: current, t: still ? 0 : time - stateSince, elapsed, still, voice: options.voice() }),
+      );
     let textBox = options.input;
 
     let current = options.state;
