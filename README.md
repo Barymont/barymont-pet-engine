@@ -8,15 +8,15 @@ you a web component and a React component, with no runtime dependencies.
 
 | | | | |
 |:-:|:-:|:-:|:-:|
-| <img src="docs/animations/nox/state-idle.webp" width="200" alt="Nox: idle"><br>`idle` | <img src="docs/animations/nox/state-working.webp" width="200" alt="Nox: working"><br>`working` | <img src="docs/animations/nox/state-listening.webp" width="200" alt="Nox: listening"><br>`listening` | <img src="docs/animations/nox/gesture-warp.webp" width="200" alt="Nox: warp"><br>`warp` |
-| <img src="docs/animations/camo/gesture-catchFly.webp" width="200" alt="Camo: catchFly"><br>`catchFly` | <img src="docs/animations/camo/state-thinking.webp" width="200" alt="Camo: thinking"><br>`thinking` | <img src="docs/animations/camo/state-hiding.webp" width="200" alt="Camo: hiding"><br>`hiding` | <img src="docs/animations/camo/expression-surprised.webp" width="200" alt="Camo: surprised"><br>`surprised` |
-| <img src="docs/animations/luma/state-searching.webp" width="200" alt="Luma: searching"><br>`searching` | <img src="docs/animations/luma/state-answering.webp" width="200" alt="Luma: answering"><br>`answering` | <img src="docs/animations/luma/state-sleeping.webp" width="200" alt="Luma: sleeping"><br>`sleeping` | <img src="docs/animations/luma/gesture-flare.webp" width="200" alt="Luma: flare"><br>`flare` |
+| <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/nox/state-idle.webp" width="200" alt="Nox: idle"><br>`idle` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/nox/state-working.webp" width="200" alt="Nox: working"><br>`working` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/nox/state-listening.webp" width="200" alt="Nox: listening"><br>`listening` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/nox/gesture-warp.webp" width="200" alt="Nox: warp"><br>`warp` |
+| <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/camo/gesture-catchFly.webp" width="200" alt="Camo: catchFly"><br>`catchFly` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/camo/state-thinking.webp" width="200" alt="Camo: thinking"><br>`thinking` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/camo/state-hiding.webp" width="200" alt="Camo: hiding"><br>`hiding` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/camo/expression-surprised.webp" width="200" alt="Camo: surprised"><br>`surprised` |
+| <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/luma/state-searching.webp" width="200" alt="Luma: searching"><br>`searching` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/luma/state-answering.webp" width="200" alt="Luma: answering"><br>`answering` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/luma/state-sleeping.webp" width="200" alt="Luma: sleeping"><br>`sleeping` | <img src="https://raw.githubusercontent.com/Barymont/barymont-pet-engine/main/docs/animations/luma/gesture-flare.webp" width="200" alt="Luma: flare"><br>`flare` |
 
-These are **Nox**, **Camo** and **Luma**, the examples in [`example/`](example/). Each one is a drawing
-([Nox's](example/nox/drawing.ts), [Camo's](example/camo/drawing.ts), [Luma's](example/luma/drawing.ts)) and a list of poses
-([Nox's](example/nox/nox.ts), [Camo's](example/camo/camo.ts), [Luma's](example/luma/luma.ts)): there is no animation code.
+These are **Nox**, **Camo** and **Luma**, the examples in [`example/`](https://github.com/Barymont/barymont-pet-engine/tree/main/example). Each one is a drawing
+([Nox's](https://github.com/Barymont/barymont-pet-engine/blob/main/example/nox/drawing.ts), [Camo's](https://github.com/Barymont/barymont-pet-engine/blob/main/example/camo/drawing.ts), [Luma's](https://github.com/Barymont/barymont-pet-engine/blob/main/example/luma/drawing.ts)) and a list of poses
+([Nox's](https://github.com/Barymont/barymont-pet-engine/blob/main/example/nox/nox.ts), [Camo's](https://github.com/Barymont/barymont-pet-engine/blob/main/example/camo/camo.ts), [Luma's](https://github.com/Barymont/barymont-pet-engine/blob/main/example/luma/luma.ts)): there is no animation code.
 
-Is it for the assistant of an AI chat? See [how to connect it](docs/chat.md).
+Is it for the assistant of an AI chat? See [how to connect it](https://github.com/Barymont/barymont-pet-engine/blob/main/docs/chat.md).
 
 > **Status: 0.x.** We build this for our own avatars and share it as it is, with no support commitment. The interface
 > may change in any minor version until 1.0.0.
@@ -141,7 +141,7 @@ export const MyAvatar = defineAvatar({
 ```
 
 **3.** Put it on a page. It is an HTML element, so it works with any framework or with none: here in
-plain HTML and in React, and [here](docs/frameworks.md) in Next.js, Vue and Svelte, and without a bundler.
+plain HTML and in React, and [here](https://github.com/Barymont/barymont-pet-engine/blob/main/docs/frameworks.md) in Next.js, Vue and Svelte, and without a bundler.
 
 In plain HTML, `index.html`:
 
@@ -195,7 +195,7 @@ From here on, a more spectacular avatar is a better drawing and more poses.
 
 ## Let Claude make it
 
-This repository includes a [skill](skills/create-avatar/SKILL.md) for Claude Code: it knows the engine, how to draw so
+This repository includes a [skill](https://github.com/Barymont/barymont-pet-engine/blob/main/skills/create-avatar/SKILL.md) for Claude Code: it knows the engine, how to draw so
 that it can be moved, and it looks at the result to fix it. It made Luma. Copy the `skills/create-avatar` folder into
 `.claude/skills/` in your project and ask for your avatar:
 
@@ -321,7 +321,7 @@ avatar does.
 | `state(name)` | Changes state, and repeats it if it was already in it. Assigning it (`avatar.state = 'done'`) is like the attribute |
 | `expression(name, duration?)` | Changes its face for a moment |
 | `gesture(name)` | Queues a gesture. Its promise gives `true` if it reached the end, and `false` if it was cut or not performed |
-| `speak(what)` | Moves its mouth with a text, which can arrive in pieces, or with a sound that is playing (an `<audio>` or a `MediaStream`). `null`, quiet. [Examples](docs/chat.md#with-a-voice) |
+| `speak(what)` | Moves its mouth with a text, which can arrive in pieces, or with a sound that is playing (an `<audio>` or a `MediaStream`). `null`, quiet. [Examples](https://github.com/Barymont/barymont-pet-engine/blob/main/docs/chat.md#with-a-voice) |
 | `listen(textBox)`, `unlisten(textBox)` | Listens to a text box, or stops |
 | `keystroke()` | Asks for the reaction to a key |
 | `busy(flag)` | While `true`, it neither falls asleep nor listens |
@@ -347,7 +347,7 @@ It also has `current` and `paused`, to read. Every state change fires an event c
 The state is a prop. Gestures and expressions happen once, so they are actions of the `ref`: `gesture(name)`,
 `expression(name)` and `speak(what)`. In TypeScript, the `ref` is a `AvatarHandle`.
 
-To write the tag yourself in TypeScript, see [how to declare it](docs/frameworks.md#typescript-with-any-of-them).
+To write the tag yourself in TypeScript, see [how to declare it](https://github.com/Barymont/barymont-pet-engine/blob/main/docs/frameworks.md#typescript-with-any-of-them).
 
 ## See it, test it and record it
 
@@ -356,16 +356,17 @@ dev dependencies; recording also needs `sharp`.
 
 | Tool | What it gives you |
 |---|---|
-| `mountCatalogPage` (`/catalog-page`) | A page with a button for each animation and a box to type in. `background` is what your avatar will have behind, here and in the other tools ([example](example/nox/main.ts)) |
-| `avatarTestConfig`, `catalogTests` (`/testing`) | A test for each animation: it runs without errors and looks like its saved screenshot. With `browsers: ['chromium', 'firefox', 'webkit']`, in the three; screenshots are compared only in Chromium ([config](example/playwright.config.ts), [tests](example/nox/test/nox.spec.ts)) |
+| `mountCatalogPage` (`/catalog-page`) | A page with a button for each animation and a box to type in. `background` is what your avatar will have behind, here and in the other tools ([example](https://github.com/Barymont/barymont-pet-engine/blob/main/example/nox/main.ts)) |
+| `avatarTestConfig`, `catalogTests` (`/testing`) | A test for each animation: it runs without errors and looks like its saved screenshot. With `browsers: ['chromium', 'firefox', 'webkit']`, in the three; screenshots are compared only in Chromium ([config](https://github.com/Barymont/barymont-pet-engine/blob/main/example/playwright.config.ts), [tests](https://github.com/Barymont/barymont-pet-engine/blob/main/example/nox/test/nox.spec.ts)) |
 | `contactSheet` (`/testing`) | One image with all the animations at several moments, to check them at a glance. With `only`, the ones you say, larger |
 | `recordStills` (`/testing`) | Each state as a still SVG image, which needs nothing else: to show while the avatar loads, in an email or in a long list |
-| `recordAnimations` (`/testing`) | An animated WebP of each animation, like the ones above ([example](example/record.mjs)) |
+| `recordAnimations` (`/testing`) | An animated WebP of each animation, like the ones above ([example](https://github.com/Barymont/barymont-pet-engine/blob/main/example/record.mjs)) |
 
 Time and `Math.random` are fixed, so if nothing changes, every screenshot and recording comes out the same. Make them always in
 the same environment (we use Playwright's Docker image): fonts and antialiasing change between systems.
 
-To see the three examples in your browser, clone the repository and run `pnpm install` and `pnpm dev`.
+To see the three examples in your browser, clone the repository and, with the Node version in its `.nvmrc`, run `pnpm install`
+and `pnpm dev`.
 
 While the avatar loads, the page can show one of those still images. In plain HTML, put it inside; the avatar takes its
 place:
@@ -404,8 +405,8 @@ policy called `pet-engine`, and `'allow-duplicates'` if the page has avatars fro
 
 ## When poses are not enough: `defineCustomAvatar`
 
-If a little code is enough, use [`onFrame`](#when-poses-are-almost-enough-onframe). If your avatar is not an SVG, or you already animate it with GSAP, canvas or Lottie, `defineCustomAvatar` leaves the drawing and
-the movement to you, and keeps the rest: sleep, listening, the gesture queue, pausing and accessibility. `defineAvatar`
+If a little code is enough, use [`onFrame`](#when-poses-are-almost-enough-onframe). If your avatar is not an SVG, or you
+already animate it with GSAP, canvas or Lottie, `defineCustomAvatar` leaves the drawing and the movement to you, and keeps the rest: sleep, listening, the gesture queue, pausing and accessibility. `defineAvatar`
 is built on it.
 
 ```ts
@@ -450,8 +451,8 @@ only what changes. They take your own `gsap`.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](https://github.com/Barymont/barymont-pet-engine/blob/main/CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](https://github.com/Barymont/barymont-pet-engine/blob/main/SECURITY.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/Barymont/barymont-pet-engine/blob/main/LICENSE)
