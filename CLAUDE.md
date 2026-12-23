@@ -22,7 +22,8 @@ go in `CLAUDE.local.md`, which git ignores.
   two avatars use the engine.
 - **Lint and format**: oxlint with types (`correctness` as errors) and oxfmt (Prettier compatible, 120 columns). In
   interfaces, functions that get destructured are properties (`open: (…) => …`), not methods.
-- **No hosted demo**: the README shows the example with its animations.
+- **No hosted demo**: the README shows the example with its animations. Its images and links are whole addresses, because npm shows it
+  too and does not always find the relative ones.
 - **Publishing** goes to npm from `publish.yml`, with trusted publishing and no stored token. release-please decides the
   version and writes `CHANGELOG.md` from the commit messages, so they are [conventional](https://www.conventionalcommits.org):
   `feat:`, `fix:`, and `feat!:` for what breaks something. Neither is edited by hand.
@@ -52,7 +53,7 @@ go in `CLAUDE.local.md`, which git ignores.
 | `template/` | What `create` copies. `my-avatar`, `MyAvatar`, `my-project` and `ENGINE_VERSION` are replaced, and `gitignore` gets its dot (npm does not publish it with it) |
 | `docs/chat.md` | How to connect an avatar to an AI chat, and to a voice |
 | `docs/frameworks.md` | How to use an avatar in each framework |
-| `test/` | The engine's tests. `avatar.ts` has two avatars with round numbers, for `defineAvatar`: one still and one that looks, fidgets and bounces. `fixture.ts` is an avatar that writes every call to its renderer in `window.log`. `node.spec.mjs` is what runs without a browser: the server, `checkDrawing` and the command, from `dist` |
+| `test/` | The engine's tests. `avatar.ts` has three avatars with round numbers, for `defineAvatar`: one still, one that looks, fidgets and bounces, and one with `onFrame`. `fixture.ts` is an avatar that writes every call to its renderer in `window.log`. `node.spec.mjs` is what runs without a browser: the server, `checkDrawing` and the command, from `dist` |
 | `example/` | Three avatars as different as possible, each in its folder and made as if it were in its own repository: Nox (a robot, dark, symmetrical), Camo (an animal, flat, in profile) and Luma (a moth, full of detail, made by the skill). `chat/` is Luma as the face of an assistant. They import `@barymont/pet-engine`, which `tsconfig.json` and `example/vite.config.ts` point to `src` |
 | `skills/create-avatar/` | The skill that makes avatars with the engine. `.claude-plugin/` makes this repository a plugin, that a marketplace can list, and `.claude/skills/` links to it for whoever works here |
 | `docs/animations/` | The README's animations, in WebP (`pnpm record`) |

@@ -14,7 +14,7 @@ The avatar's state is what your assistant is doing. Decide it in one place, from
 The names are yours: these are Luma's. If your avatar has fewer, use the closest one.
 
 There is a whole example in [`example/chat/`](../example/chat/), in plain HTML and with a pretend assistant. To see it, clone
-the repository and run `pnpm install` and `pnpm dev`.
+the repository and, with the Node version in its `.nvmrc`, run `pnpm install` and `pnpm dev`.
 
 ## With the AI SDK, in React
 
