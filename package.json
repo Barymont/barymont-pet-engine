@@ -1,6 +1,6 @@
 {
   "name": "@barymont/pet-engine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Make animated avatars from an SVG and a list of poses, as a web component and a React component",
   "keywords": [
     "animation",
